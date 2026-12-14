@@ -292,12 +292,13 @@ def main() -> int:
         m = (r["ev"] >= 5.0) & (r["ev"] <= 235.0)
         ax.semilogy(r["ev"][m], r["pn"][m], color=col, lw=0.6, alpha=0.25)
         ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=lw, ls=ls, alpha=0.95, label=lbl)
-    ax.axvline(67.1, color=C["black"], ls=":", lw=0.95)
-    ax.axvline(153.2, color=C["purple"], ls="--", lw=1.1)
+    ax.axvline(67.1, color=C["black"], ls=":", lw=0.95, ymax=0.84)
+    ax.axvline(153.2, color=C["purple"], ls="--", lw=1.1, ymax=0.84)
     ax.set_xlim(5, 235)
-    ax.set_ylim(1e-17, 15.0)
-    ax.text(69, 4.0, r"He SER", fontsize=6.5, rotation=90, va="top", color=C["black"])
-    ax.text(155, 4.0, r"$I_0+5.5U_p$", fontsize=6.5, rotation=90, va="top", color=C["purple"])
+    ax.set_ylim(1e-17, 1e3)
+    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.90)
+    ax.text(67.1, 260.0, r"He SER", fontsize=6.8, ha="center", va="top", color=C["black"], bbox=pill, zorder=6)
+    ax.text(153.2, 260.0, r"$I_0+5.5U_p$", fontsize=6.8, ha="center", va="top", color=C["purple"], bbox=pill, zorder=6)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) ($I=9.0\!\times\!10^{14}\;\mathrm{W/cm^2}$)")
     ax.set_ylabel(r"3D HHG power $S(\Omega)/S_{\max}$")
     ax.set_title(r"\textbf{(a)} 3D+3D Partial-Wave \& Radial/Temporal Convergence")
@@ -315,39 +316,41 @@ def main() -> int:
     ]:
         if r is None:
             continue
-        m = (r["ev"] >= 5.0) & (r["ev"] <= 330.0)
+        m = (r["ev"] >= 5.0) & (r["ev"] <= 345.0)
         lbl = (rf"$I={I15:.2f}\!\times\!10^{{15}}$ (88ch)" if r is r150_88
                else rf"$I={I15:.2f}\!\times\!10^{{15}}\;\mathrm{{W/cm^2}}$ ($I_0+5.5U_p={cut55:.0f}\;\mathrm{{eV}}$)")
         ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=1.45 if r is not r150_88 else 1.2, ls=ls, label=lbl)
         if r is not r150_88:
-            ax.axvline(cut55, color=col, ls="--", lw=0.95, alpha=0.8)
+            # Stop dashed cutoff lines cleanly below the upper-right inset card
+            ymax_line = 0.50 if cut55 >= 170.0 else 0.84
+            ax.axvline(cut55, color=col, ls="--", lw=0.95, alpha=0.8, ymax=ymax_line)
 
-    ax.set_xlim(5, 330)
-    ax.set_ylim(1e-16, 18.0)
+    ax.set_xlim(5, 345)
+    ax.set_ylim(1e-16, 1e3)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) ($\lambda=400\;\mathrm{nm}$, full 3D+3D He)")
     ax.set_ylabel(r"Normalized 3D HHG power $S(\Omega)/S_{\max}$")
     ax.set_title(r"\textbf{(b)} Full 3D+3D He Intensity Scaling of DER Cutoff")
     ax.legend(loc="lower left", frameon=True, framealpha=0.94, edgecolor="#cccccc", fontsize=6.4)
 
-    # Inset: 3D+3D SER vs DER cutoff scaling alongside Wang et al. 2026 exp points
-    ax.add_patch(Rectangle((0.49, 0.50), 0.49, 0.48, transform=ax.transAxes,
-                           facecolor="white", edgecolor="none", alpha=0.93, zorder=4))
-    ax_ins = ax.inset_axes([0.58, 0.58, 0.39, 0.38], zorder=5)
+    # Unified sleek upper-right inset card strictly in empty sky space (zero curve/line overlap)
+    ax.add_patch(Rectangle((0.505, 0.515), 0.480, 0.465, transform=ax.transAxes,
+                           facecolor="white", edgecolor="#dddddd", lw=0.75, alpha=0.97, zorder=4))
+    ax_ins = ax.inset_axes([0.615, 0.605, 0.355, 0.355], zorder=5)
     sg = np.linspace(62, 150, 50)
     ug = (sg - IP1_EV) / 3.17
     ax_ins.plot(sg, I0_EV + 4.70 * ug, "--", color=C["purple"], lw=1.0, label=r"$4.7U_p$")
-    ax_ins.plot(sg, I0_EV + 5.53 * ug, "-", color=C["red"], lw=1.1, label=r"$5.5U_p$")
+    ax_ins.plot(sg, I0_EV + 5.55 * ug, "-", color=C["red"], lw=1.1, label=r"$5.5U_p$")
     ax_ins.errorbar([110, 120, 140], [230, 250, 280], yerr=6.2, fmt="^", color=C["black"], ms=4.2, lw=0.8, label=r"Exp.\ (2026)")
     ax_ins.plot([x["cut_he_eV"] for x in audit["intensity_3d"]],
                 [x["measured_der_knee_eV"] for x in audit["intensity_3d"]],
-                "o", color=C["blue"], ms=5.2, label=r"3D+3D TDSE")
+                "o", color=C["blue"], ms=5.0, label=r"3D+3D TDSE")
     ax_ins.set_xlim(60, 148)
     ax_ins.set_ylim(130, 305)
-    ax_ins.set_xlabel(r"SER cutoff (eV)", fontsize=6.5, labelpad=1.2)
-    ax_ins.set_ylabel(r"DER cutoff (eV)", fontsize=6.5, labelpad=1.2)
-    ax_ins.tick_params(labelsize=6.2)
+    ax_ins.set_xlabel(r"SER cutoff (eV)", fontsize=6.4, labelpad=1.5)
+    ax_ins.set_ylabel(r"DER cutoff (eV)", fontsize=6.4, labelpad=1.5)
+    ax_ins.tick_params(labelsize=6.1)
     ax_ins.set_facecolor("white")
-    ax_ins.legend(loc="upper left", fontsize=5.4, frameon=True, framealpha=0.95)
+    ax_ins.legend(loc="upper left", fontsize=5.3, frameon=True, framealpha=0.95)
 
     # ------------------------------------------------------------------
     # (c) Live Sub-Cycle 3D+3D Entanglement S_vN(t) & Double Continuum P_II(t)

@@ -255,16 +255,16 @@ def plot_campaign_panel(ax: plt.Axes, camp: dict, title: str, xmax: float) -> No
         env = smooth_log10(ev[m], pn[m], sigma_ev=2.0)
         ax.semilogy(ev[m], env, color=col, lw=lw, ls=ls, alpha=0.95, label=lbl)
 
-    ax.axvline(camp["cut_he_eV"], color=C["black"], ls=":", lw=1.0)
-    ax.axvline(camp["cut_hep_eV"], color=C["orange"], ls="-.", lw=1.0)
-    ax.axvline(camp["cut_der55_eV"], color=C["purple"], ls="--", lw=1.15)
+    ax.axvline(camp["cut_he_eV"], color=C["black"], ls=":", lw=1.0, ymax=0.84)
+    ax.axvline(camp["cut_hep_eV"], color=C["orange"], ls="-.", lw=1.0, ymax=0.84)
+    ax.axvline(camp["cut_der55_eV"], color=C["purple"], ls="--", lw=1.15, ymax=0.84)
 
-    ylim_top = 15.0
     ax.set_xlim(5.0, xmax)
-    ax.set_ylim(1e-18, ylim_top)
-    ax.text(camp["cut_he_eV"] + 1.5, 4.0, r"He SER", fontsize=6.6, rotation=90, va="top", color=C["black"])
-    ax.text(camp["cut_hep_eV"] + 1.5, 4.0, r"$\mathrm{He}^+$", fontsize=6.6, rotation=90, va="top", color=C["orange"])
-    ax.text(camp["cut_der55_eV"] + 1.5, 4.0, r"$I_0+5.5U_p$", fontsize=6.6, rotation=90, va="top", color=C["purple"])
+    ax.set_ylim(1e-18, 1e3)
+    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.90)
+    ax.text(camp["cut_he_eV"] - 2.0, 260.0, r"He SER", fontsize=6.8, ha="right", va="top", color=C["black"], bbox=pill, zorder=6)
+    ax.text(camp["cut_hep_eV"] + 2.0, 260.0, r"$\mathrm{He}^+$", fontsize=6.8, ha="left", va="top", color=C["orange"], bbox=pill, zorder=6)
+    ax.text(camp["cut_der55_eV"] + 2.5, 260.0, r"$I_0+5.5U_p$", fontsize=6.8, ha="left", va="top", color=C["purple"], bbox=pill, zorder=6)
 
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.set_ylabel(r"3D HHG power $S(\Omega) / S_{\max}^{\mathrm{Full}}$ (common scale)")

@@ -190,33 +190,34 @@ def generate_fig9(summary: dict) -> None:
     ax.semilogy(ev_sae[m_p], psae_n[m_p], color=C["green"], linestyle="--", linewidth=1.15, alpha=0.88, zorder=2,
                 label=r"Matched 1e SAE He ($I_{p,1}=24.6\;\mathrm{eV}$)")
 
-    ax.axvline(CUT_HE_EV, color=C["green"], linestyle=":", linewidth=1.15, zorder=5)
-    ax.axvline(CUT_HEP_EV, color=C["orange"], linestyle=":", linewidth=1.15, zorder=5)
-    ax.axvline(CUT_DER47_EV, color=C["purple"], linestyle="--", linewidth=1.05, zorder=5)
-    ax.axvline(CUT_DER55_EV, color=C["red"], linestyle="--", linewidth=1.2, zorder=5)
+    ax.axvline(CUT_HE_EV, color=C["green"], linestyle=":", linewidth=1.15, ymax=0.80, zorder=5)
+    ax.axvline(CUT_HEP_EV, color=C["orange"], linestyle=":", linewidth=1.15, ymax=0.80, zorder=5)
+    ax.axvline(CUT_DER47_EV, color=C["purple"], linestyle="--", linewidth=1.05, ymax=0.80, zorder=5)
+    ax.axvline(CUT_DER55_EV, color=C["red"], linestyle="--", linewidth=1.2, ymax=0.80, zorder=5)
 
-    ax.text(CUT_HE_EV - 3, 25.0, r"He" "\n" r"($131\;\mathrm{eV}$)", color=C["green"], ha="right", va="top", fontsize=7.2)
-    ax.text(CUT_HEP_EV + 3, 25.0, r"$\mathrm{He}^+$" "\n" r"($161\;\mathrm{eV}$)", color=C["orange"], ha="left", va="top", fontsize=7.2)
-    ax.text(CUT_DER47_EV - 3, 3.0e-4, r"$4.7U_p$" "\n" r"($237\;\mathrm{eV}$)", color=C["purple"], ha="right", va="bottom", fontsize=7.1)
-    ax.text(CUT_DER55_EV + 3, 3.0e-4, r"$5.5U_p$ DER" "\n" r"($264\;\mathrm{eV}$)", color=C["red"], ha="left", va="bottom", fontsize=7.1)
+    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.90)
+    ax.text(CUT_HE_EV - 3, 220.0, r"He" "\n" r"($131\;\mathrm{eV}$)", color=C["green"], ha="right", va="top", fontsize=6.9, bbox=pill, zorder=6)
+    ax.text(CUT_HEP_EV + 3, 220.0, r"$\mathrm{He}^+$" "\n" r"($161\;\mathrm{eV}$)", color=C["orange"], ha="left", va="top", fontsize=6.9, bbox=pill, zorder=6)
+    ax.text(CUT_DER47_EV - 3, 220.0, r"$4.7U_p$" "\n" r"($237\;\mathrm{eV}$)", color=C["purple"], ha="right", va="top", fontsize=6.9, bbox=pill, zorder=6)
+    ax.text(CUT_DER55_EV + 3, 220.0, r"$5.5U_p$ DER" "\n" r"($264\;\mathrm{eV}$)", color=C["red"], ha="left", va="top", fontsize=6.9, bbox=pill, zorder=6)
 
-    ax.set_xlim(5, 325)
-    ax.set_ylim(1e-15, 220.0)
+    ax.set_xlim(5, 330)
+    ax.set_ylim(1e-15, 1e3)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) [$\lambda=400\;\mathrm{nm}$, $I=2.25\!\times\!10^{15}\;\mathrm{W/cm^2}$]")
     ax.set_ylabel(r"Normalized HHG power $S(\Omega) / S_{\max}$")
     ax.set_title(r"\textbf{(a)} \textit{Nat.\ Photon.} 2026 DER Cutoffs \& $V_{ee}=0$ Control")
-    ax.legend(loc="lower left", frameon=True, framealpha=0.95, edgecolor="#cccccc", fontsize=6.9)
+    ax.legend(loc="lower left", frameon=True, framealpha=0.95, edgecolor="#cccccc", fontsize=6.8)
     ax.annotate(
         r"Correlated DER plateau" "\n" r"($>10^4\times$ above $V_{ee}=0$)",
-        xy=(255, 2.5e-12), xytext=(222, 3e-8),
-        fontsize=7.0, color=C["blue"],
-        arrowprops=dict(arrowstyle="->", color=C["blue"], lw=0.95),
-        bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#cccccc", alpha=0.93),
+        xy=(250, 2.5e-12), xytext=(205, 8e-5),
+        fontsize=6.9, color=C["blue"], zorder=7,
+        arrowprops=dict(arrowstyle="->", color=C["blue"], lw=1.0),
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#cccccc", alpha=0.96),
     )
 
     # Secondary top axis in harmonic order
     ax_top = ax.twiny()
-    ax_top.set_xlim(5.0 / (OMEGA_400 * EV_PER_AU), 325.0 / (OMEGA_400 * EV_PER_AU))
+    ax_top.set_xlim(5.0 / (OMEGA_400 * EV_PER_AU), 330.0 / (OMEGA_400 * EV_PER_AU))
     ax_top.set_xlabel(r"Harmonic order $\Omega / \omega_0$", fontsize=8.4, labelpad=3)
     ax_top.tick_params(labelsize=8.0)
 
@@ -267,8 +268,11 @@ def generate_fig9(summary: dict) -> None:
     ax.set_ylim(-2.9135, -2.872)
     ax.legend(loc="upper right", frameon=True, framealpha=0.95, edgecolor="#cccccc", fontsize=7.2)
 
-    # Inset: radial grid spacing dr convergence at lmax=3
-    ax_ins = ax.inset_axes([0.39, 0.34, 0.56, 0.42])
+    # Unified inset card: radial grid spacing dr convergence at lmax=3
+    from matplotlib.patches import Rectangle
+    ax.add_patch(Rectangle((0.295, 0.295), 0.675, 0.525, transform=ax.transAxes,
+                           facecolor="white", edgecolor="#dddddd", lw=0.75, alpha=0.97, zorder=4))
+    ax_ins = ax.inset_axes([0.405, 0.390, 0.545, 0.375], zorder=5)
     ax_ins.axhline(PEKERIS_HE_AU, color=C["red"], linestyle="--", linewidth=1.0)
     ax_ins.plot(drs, es_dr, "s-", color=C["green"], markersize=4.8, linewidth=1.5)
     ax_ins.invert_xaxis()

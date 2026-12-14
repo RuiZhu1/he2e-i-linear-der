@@ -265,9 +265,9 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
     ax.plot(sc_225["t_cyc"], sc_225["hep_ser_eV"], ":", color="#ffee88", linewidth=1.35, alpha=0.95,
             label=r"Classical $\mathrm{He}^+$ SER ($I_p^{(2)}+3.17U_p$)")
     ax.plot(sc_225["t_cyc"], sc_225["der_case1_eV"], "--", color="#ffb3ff", linewidth=1.45,
-            label=r"Classical DER Case I ($4.68U_p$)")
+            label=r"Classical DER Case I ($4.70U_p$)")
     ax.plot(sc_225["t_cyc"], sc_225["der_case2_eV"], "-", color="#ff5555", linewidth=1.65,
-            label=r"Classical DER Case II ($5.53U_p$)")
+            label=r"Classical DER Case II ($5.55U_p$)")
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(0.0, 315.0)
     ax.set_xlabel(r"Driving laser time $t / T_0$ ($\lambda=400\;\mathrm{nm}$, $I=2.25\!\times\!10^{15}\;\mathrm{W/cm^2}$)")
@@ -290,40 +290,40 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
         ev, sp = hhg_spectrum_ev(tr["t"], tr["acc"])
         m_ref = (ev >= 10.0) & (ev <= 90.0)
         pn = np.maximum(sp / float(np.max(sp[m_ref])), 1e-18)
-        m_p = (ev >= 5.0) & (ev <= 390.0)
+        m_p = (ev >= 5.0) & (ev <= 425.0)
         lbl = rf"$I = {item['intensity_1e15']:.2f}\!\times\!10^{{15}}\;\mathrm{{W/cm^2}}$ (DER ${item['cut_der55_eV']:.0f}\;\mathrm{{eV}}$)"
         ax.semilogy(ev[m_p], pn[m_p], color=colors_i[idx], linewidth=1.25, alpha=0.92, label=lbl)
-        ax.axvline(item["cut_der55_eV"], color=colors_i[idx], linestyle="--", linewidth=1.05, alpha=0.85)
+        # Stop dashed cutoff lines cleanly below the upper-right inset card
+        ymax_line = 0.50 if item["cut_der55_eV"] >= 215.0 else 0.84
+        ax.axvline(item["cut_der55_eV"], color=colors_i[idx], linestyle="--", linewidth=1.05, alpha=0.85, ymax=ymax_line)
 
-    ax.set_xlim(5, 390)
-    ax.set_ylim(1e-16, 20.0)
+    ax.set_xlim(5, 425)
+    ax.set_ylim(1e-16, 1e3)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) ($\lambda=400\;\mathrm{nm}$, 8-cyc $\sin^2$)")
     ax.set_ylabel(r"Normalized 2e HHG power $S(\Omega) / S_{\max}$")
     ax.set_title(r"\textbf{(b)} 400 nm Intensity Scaling of DER Secondary Cutoff")
     ax.legend(loc="lower left", frameon=True, framealpha=0.95, edgecolor="#cccccc", fontsize=6.9)
 
-    # Inset: SER vs DER cutoff linear scaling matching Wang et al. Fig. 3c!
-    # Put an opaque white backing patch slightly wider than the inset so tick/axis labels stay crisp.
+    # Unified sleek upper-right inset card strictly in empty sky space (identical to Fig. 3b!)
     from matplotlib.patches import Rectangle
-    ax.add_patch(Rectangle((0.47, 0.48), 0.51, 0.50, transform=ax.transAxes,
-                           facecolor="white", edgecolor="none", alpha=0.92, zorder=4))
-    ax_ins = ax.inset_axes([0.57, 0.57, 0.40, 0.39], zorder=5)
+    ax.add_patch(Rectangle((0.505, 0.515), 0.480, 0.465, transform=ax.transAxes,
+                           facecolor="white", edgecolor="#dddddd", lw=0.75, alpha=0.97, zorder=4))
+    ax_ins = ax.inset_axes([0.615, 0.605, 0.355, 0.355], zorder=5)
     ser_grid = np.linspace(90, 175, 50)
     up_grid = (ser_grid - IP1_EV) / 3.17
-    ax_ins.plot(ser_grid, IP1_EV + IP2_EV + 4.68 * up_grid, "--", color=C["purple"], lw=1.1, label=r"$4.7U_p$")
-    ax_ins.plot(ser_grid, IP1_EV + IP2_EV + 5.53 * up_grid, "-", color=C["red"], lw=1.2, label=r"$5.5U_p$")
-    # Plot Wang et al. (2026) experimental points (110,230), (120,250), (140,280) +- 6.2 eV!
+    ax_ins.plot(ser_grid, IP1_EV + IP2_EV + 4.70 * up_grid, "--", color=C["purple"], lw=1.1, label=r"$4.7U_p$")
+    ax_ins.plot(ser_grid, IP1_EV + IP2_EV + 5.55 * up_grid, "-", color=C["red"], lw=1.2, label=r"$5.5U_p$")
     exp_ser = np.array([110.0, 120.0, 140.0])
     exp_der = np.array([230.0, 250.0, 280.0])
     ax_ins.errorbar(exp_ser, exp_der, yerr=6.2, fmt="^", color=C["black"], markersize=4.5, lw=0.9, label=r"Exp. (2026)")
     tdse_ser = np.array([x["cut_he_eV"] for x in summary["intensity_scan"]])
     tdse_der = np.array([x["measured_der_cutoff_eV"] for x in summary["intensity_scan"]])
-    ax_ins.plot(tdse_ser, tdse_der, "o", color=C["blue"], markersize=5.2, label=r"TDSE")
-    ax_ins.set_xlabel(r"SER cutoff (eV)", fontsize=6.8, labelpad=1.5)
-    ax_ins.set_ylabel(r"DER cutoff (eV)", fontsize=6.8, labelpad=1.5)
-    ax_ins.tick_params(labelsize=6.5)
+    ax_ins.plot(tdse_ser, tdse_der, "o", color=C["blue"], markersize=5.0, label=r"TDSE")
+    ax_ins.set_xlabel(r"SER cutoff (eV)", fontsize=6.4, labelpad=1.5)
+    ax_ins.set_ylabel(r"DER cutoff (eV)", fontsize=6.4, labelpad=1.5)
+    ax_ins.tick_params(labelsize=6.1)
     ax_ins.set_facecolor("white")
-    ax_ins.legend(loc="upper left", fontsize=5.8, frameon=True, framealpha=0.95)
+    ax_ins.legend(loc="upper left", fontsize=5.3, frameon=True, framealpha=0.95)
 
     # ------------------------------------------------------------------
     # (c) Continuous e-e Correlation Dial: vee_scale = 0.0 -> 0.25 -> 0.50 -> 0.75 -> 1.0
