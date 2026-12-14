@@ -268,8 +268,10 @@ def plot_campaign_panel(ax: plt.Axes, camp: dict, title: str, xmax: float) -> No
 
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.set_ylabel(r"3D HHG power $S(\Omega) / S_{\max}^{\mathrm{Full}}$ (common scale)")
-    ax.set_title(title)
-    ax.legend(loc="lower left", frameon=True, framealpha=0.94, edgecolor="#cccccc", fontsize=6.8)
+    ax.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
+              frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
+              fontsize=6.8, borderpad=0.32, handlelength=1.8, columnspacing=1.0)
+    ax.set_title(title, pad=38)
 
 
 def main() -> int:
@@ -328,8 +330,8 @@ def main() -> int:
         print("No clean 3D+3D He CSVs found yet; re-run with --scaling-only or after pulling 2480699/2480700.")
         return 0
 
-    fig = plt.figure(figsize=(11.8, 8.6))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.33, wspace=0.25)
+    fig = plt.figure(figsize=(13.4, 9.9))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.56, wspace=0.25)
 
     # Panel (a): Clean 3D+3D He 4-way at I=0.90e15 W/cm^2
     ax_a = fig.add_subplot(gs[0, 0])
@@ -382,8 +384,10 @@ def main() -> int:
     ax_c.set_xticklabels([r"\shortstack{576\\(1N)}", r"\shortstack{1,152\\(2N)}", r"\shortstack{2,304\\(4N)}"])
     ax_c.set_xlabel(r"Shenzhen LineShine compute cores (16 HMPI ranks/node $\times$ 36T)")
     ax_c.set_ylabel(r"Throughput ($10^9$ complex unknown$\cdot$steps / s)")
-    ax_c.set_title(r"\textbf{(c)} Live 2,304-Core Strong Scaling: \texttt{sym\_1trans} vs.\ \texttt{two\_trans}")
-    ax_c.legend(loc="upper left", frameon=True, framealpha=0.94, edgecolor="#cccccc", fontsize=6.6)
+    ax_c.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
+                frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
+                fontsize=6.4, borderpad=0.30, handlelength=1.8, columnspacing=0.9)
+    ax_c.set_title(r"\textbf{(c)} Live 2,304-Core Strong Scaling: \texttt{sym\_1trans} vs.\ \texttt{two\_trans}", pad=48)
 
     # Panel (d): Stacked Per-Phase Time Breakdown (ms/step) showing sparse_cheb & sym_1trans wins
     ax_d = fig.add_subplot(gs[1, 1])
@@ -415,11 +419,13 @@ def main() -> int:
     ax_d.set_xticks(x_pos)
     ax_d.set_xticklabels([b[0] for b in bars])
     ax_d.set_ylabel(r"Wall time per 3D+3D step (ms/step, 12.0M unk)")
-    ax_d.set_ylim(0, max(float(np.max(wall_v)) * 1.25, 10.0) if len(wall_v) else 25.0)
-    ax_d.set_title(r"\textbf{(d)} Phase Profile: Cutting MPI Transpose by 50\%")
-    ax_d.legend(loc="upper right", frameon=True, framealpha=0.94, edgecolor="#cccccc", fontsize=6.7)
+    ax_d.set_ylim(0, max(float(np.max(wall_v)) * 1.18, 10.0) if len(wall_v) else 25.0)
+    ax_d.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
+                frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
+                fontsize=6.6, borderpad=0.32, handlelength=1.6, columnspacing=0.9)
+    ax_d.set_title(r"\textbf{(d)} Phase Profile: Cutting MPI Transpose by 50\%", pad=38)
 
-    fig.subplots_adjust(left=0.075, right=0.97, top=0.935, bottom=0.085)
+    fig.subplots_adjust(left=0.07, right=0.97, top=0.885, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_p = FIGS / "fig11_live_3d_he_der_and_2304c_scaling.pdf"
     png_p = FIGS / "fig11_live_3d_he_der_and_2304c_scaling.png"

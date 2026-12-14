@@ -175,51 +175,49 @@ def generate_fig9(summary: dict) -> None:
 
     t_cyc, e_axis, S_tf = gabor_spectrogram_ev(tr_full["t"], tr_full["acc"], OMEGA_400, e_max_ev=315.0)
 
-    fig = plt.figure(figsize=(12.2, 8.8))
-    outer = gridspec.GridSpec(2, 2, figure=fig, wspace=0.26, hspace=0.33)
+    fig = plt.figure(figsize=(13.2, 9.8))
+    outer = gridspec.GridSpec(2, 2, figure=fig, wspace=0.26, hspace=0.54)
+
+    leg_kw = dict(loc="lower center", frameon=True, framealpha=0.98,
+                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=6.8,
+                  borderpad=0.32, handlelength=1.8, columnspacing=1.0)
 
     # ------------------------------------------------------------------
     # (a) Wang et al. (Nat. Photon. 2026) Fig. 4b + Marcelo's V_ee=0 Control
     # ------------------------------------------------------------------
     ax = fig.add_subplot(outer[0, 0])
-    m_p = (ev_full >= 5.0) & (ev_full <= 325.0)
+    m_p = (ev_full >= 5.0) & (ev_full <= 330.0)
     ax.semilogy(ev_full[m_p], pf_n[m_p], color=C["blue"], linewidth=1.35, zorder=4,
-                label=r"Full 2e He ($V_{ee}=1$: SER + $\mathrm{He}^+$ + DER)")
+                label=r"Full 2e He ($V_{ee}=1$)")
     ax.semilogy(ev_nv[m_p], pnv_n[m_p], color=C["orange"], linewidth=1.25, alpha=0.92, zorder=3,
-                label=r"Uncorrelated 2e ($V_{ee}=0$: DER vanishes!)")
+                label=r"Uncorrelated 2e ($V_{ee}=0$)")
     ax.semilogy(ev_sae[m_p], psae_n[m_p], color=C["green"], linestyle="--", linewidth=1.15, alpha=0.88, zorder=2,
-                label=r"Matched 1e SAE He ($I_{p,1}=24.6\;\mathrm{eV}$)")
+                label=r"Matched 1e SAE ($I_{p,1}=24.6\;\mathrm{eV}$)")
 
     ax.axvline(CUT_HE_EV, color=C["green"], linestyle=":", linewidth=1.15, ymax=0.80, zorder=5)
     ax.axvline(CUT_HEP_EV, color=C["orange"], linestyle=":", linewidth=1.15, ymax=0.80, zorder=5)
     ax.axvline(CUT_DER47_EV, color=C["purple"], linestyle="--", linewidth=1.05, ymax=0.80, zorder=5)
     ax.axvline(CUT_DER55_EV, color=C["red"], linestyle="--", linewidth=1.2, ymax=0.80, zorder=5)
 
-    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.90)
-    ax.text(CUT_HE_EV - 3, 220.0, r"He" "\n" r"($131\;\mathrm{eV}$)", color=C["green"], ha="right", va="top", fontsize=6.9, bbox=pill, zorder=6)
-    ax.text(CUT_HEP_EV + 3, 220.0, r"$\mathrm{He}^+$" "\n" r"($161\;\mathrm{eV}$)", color=C["orange"], ha="left", va="top", fontsize=6.9, bbox=pill, zorder=6)
-    ax.text(CUT_DER47_EV - 3, 220.0, r"$4.7U_p$" "\n" r"($237\;\mathrm{eV}$)", color=C["purple"], ha="right", va="top", fontsize=6.9, bbox=pill, zorder=6)
-    ax.text(CUT_DER55_EV + 3, 220.0, r"$5.5U_p$ DER" "\n" r"($264\;\mathrm{eV}$)", color=C["red"], ha="left", va="top", fontsize=6.9, bbox=pill, zorder=6)
+    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.92)
+    ax.text(CUT_HE_EV - 3, 240.0, r"He" "\n" r"($131\;\mathrm{eV}$)", color=C["green"], ha="right", va="top", fontsize=6.8, bbox=pill, zorder=6)
+    ax.text(CUT_HEP_EV + 3, 240.0, r"$\mathrm{He}^+$" "\n" r"($161\;\mathrm{eV}$)", color=C["orange"], ha="left", va="top", fontsize=6.8, bbox=pill, zorder=6)
+    ax.text(CUT_DER47_EV - 3, 240.0, r"$4.7U_p$" "\n" r"($237\;\mathrm{eV}$)", color=C["purple"], ha="right", va="top", fontsize=6.8, bbox=pill, zorder=6)
+    ax.text(CUT_DER55_EV + 3, 240.0, r"$5.5U_p$" "\n" r"($264\;\mathrm{eV}$)", color=C["red"], ha="left", va="top", fontsize=6.8, bbox=pill, zorder=6)
 
     ax.set_xlim(5, 330)
     ax.set_ylim(1e-15, 1e3)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) [$\lambda=400\;\mathrm{nm}$, $I=2.25\!\times\!10^{15}\;\mathrm{W/cm^2}$]")
     ax.set_ylabel(r"Normalized HHG power $S(\Omega) / S_{\max}$")
-    ax.set_title(r"\textbf{(a)} \textit{Nat.\ Photon.} 2026 DER Cutoffs \& $V_{ee}=0$ Control")
-    ax.legend(loc="lower left", frameon=True, framealpha=0.95, edgecolor="#cccccc", fontsize=6.8)
+    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
+    ax.set_title(r"\textbf{(a)} \textit{Nat.\ Photon.} 2026 DER Cutoffs \& $V_{ee}=0$ Control", pad=38)
     ax.annotate(
-        r"Correlated DER plateau" "\n" r"($>10^4\times$ above $V_{ee}=0$)",
-        xy=(250, 2.5e-12), xytext=(205, 8e-5),
-        fontsize=6.9, color=C["blue"], zorder=7,
+        r"DER plateau" "\n" r"($>10^4\times$ above" "\n" r"$V_{ee}=0$)",
+        xy=(252, 2.5e-12), xytext=(324, 6e-6),
+        ha="right", va="center", fontsize=6.4, color=C["blue"], zorder=7,
         arrowprops=dict(arrowstyle="->", color=C["blue"], lw=1.0),
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#cccccc", alpha=0.96),
+        bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#cccccc", alpha=0.96),
     )
-
-    # Secondary top axis in harmonic order
-    ax_top = ax.twiny()
-    ax_top.set_xlim(5.0 / (OMEGA_400 * EV_PER_AU), 330.0 / (OMEGA_400 * EV_PER_AU))
-    ax_top.set_xlabel(r"Harmonic order $\Omega / \omega_0$", fontsize=8.4, labelpad=3)
-    ax_top.tick_params(labelsize=8.0)
 
     # ------------------------------------------------------------------
     # (b) Time-Frequency Gabor Spectrogram (replicating Wang et al. Fig. 4a)
@@ -239,16 +237,18 @@ def generate_fig9(summary: dict) -> None:
     ax.set_ylim(0.0, 315.0)
     ax.set_xlabel(r"Driving laser time $t / T_0$ (8-cycle $\sin^2$ pulse)")
     ax.set_ylabel(r"Harmonic photon energy (eV)")
-    ax.set_title(r"\textbf{(b)} Time--Frequency Gabor Map (2e He, $V_{ee}=1$)")
+    ax.set_title(r"\textbf{(b)} Time--Frequency Gabor Map (2e He, $V_{ee}=1$)", pad=14)
     ax.grid(False)
     cbar = fig.colorbar(pcm, ax=ax, pad=0.02, fraction=0.046)
     cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=8.6)
     cbar.ax.tick_params(labelsize=8.0)
 
     # ------------------------------------------------------------------
-    # (c) 3D+3D He Ground-State Energy Convergence vs Exact Pekeris
+    # (c) 3D+3D He Ground-State Convergence vs Exact Pekeris (clean side-by-side)
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(outer[1, 0])
+    sub_c = outer[1, 0].subgridspec(1, 2, width_ratios=[1.35, 1.0], wspace=0.34)
+    ax = fig.add_subplot(sub_c[0, 0])
+    ax_dr = fig.add_subplot(sub_c[0, 1])
     gs_dr = summary["he3d_gs_dr_sweep"]
     gs_lm = summary["he3d_gs_lmax_sweep"]
 
@@ -257,42 +257,32 @@ def generate_fig9(summary: dict) -> None:
     lms = np.array([x["lmax"] for x in gs_lm])
     es_lm = np.array([x["energy"] for x in gs_lm])
 
-    ax.axhline(PEKERIS_HE_AU, color=C["red"], linestyle="--", linewidth=1.25,
-               label=rf"Exact Pekeris He($1s^2$): ${PEKERIS_HE_AU:.6f}\;\mathrm{{a.u.}}$")
-    ax.plot(lms, es_lm, "o-", color=C["blue"], markersize=6.0, linewidth=1.8,
-            label=r"3D+3D \texttt{qprop2e} vs.\ $\ell_{\max}$ ($\Delta r = 0.10\;\mathrm{a.u.}$)")
-    ax.set_xlabel(r"Single-electron angular cutoff $\ell_{\max}$ (3D+3D $L=0$ ground state)")
+    l_pek, = ax.plot([lms[0], lms[-1]], [PEKERIS_HE_AU, PEKERIS_HE_AU], "--", color=C["red"], linewidth=1.25,
+                     label=rf"Exact Pekeris: ${PEKERIS_HE_AU:.5f}\;\mathrm{{a.u.}}$")
+    l_lm, = ax.plot(lms, es_lm, "o-", color=C["blue"], markersize=5.8, linewidth=1.8,
+                    label=r"3D+3D vs.\ $\ell_{\max}$ ($\Delta r=0.10$)")
+    ax.set_xlabel(r"Angular cutoff $\ell_{\max}$")
     ax.set_ylabel(r"Ground-state energy $E_0(\mathrm{He})$ (a.u.)")
-    ax.set_title(r"\textbf{(c)} 3D+3D He Ground-State Convergence vs.\ Pekeris")
     ax.set_xticks(lms)
-    ax.set_ylim(-2.9135, -2.872)
-    ax.legend(loc="upper right", frameon=True, framealpha=0.95, edgecolor="#cccccc", fontsize=7.2)
+    ax.set_ylim(-2.908, -2.874)
 
-    # Unified inset card: radial grid spacing dr convergence at lmax=3
-    from matplotlib.patches import Rectangle
-    ax.add_patch(Rectangle((0.295, 0.295), 0.675, 0.525, transform=ax.transAxes,
-                           facecolor="white", edgecolor="#dddddd", lw=0.75, alpha=0.97, zorder=4))
-    ax_ins = ax.inset_axes([0.405, 0.390, 0.545, 0.375], zorder=5)
-    ax_ins.axhline(PEKERIS_HE_AU, color=C["red"], linestyle="--", linewidth=1.0)
-    ax_ins.plot(drs, es_dr, "s-", color=C["green"], markersize=4.8, linewidth=1.5)
-    ax_ins.invert_xaxis()
-    ax_ins.set_xlabel(r"$\Delta r$ (a.u., $\ell_{\max}=3$)", fontsize=7.2, labelpad=1.5)
-    ax_ins.set_ylabel(r"$E_0$ (a.u.)", fontsize=7.2, labelpad=1.5)
-    ax_ins.tick_params(labelsize=6.8)
-    ax_ins.set_facecolor("white")
-    ax_ins.set_title(r"Radial $\Delta r \to 0$ convergence ($\Delta\tau=0.005$)", fontsize=7.2, pad=2.0)
+    ax_dr.axhline(PEKERIS_HE_AU, color=C["red"], linestyle="--", linewidth=1.15)
+    l_dr, = ax_dr.plot(drs, es_dr, "s-", color=C["green"], markersize=5.0, linewidth=1.65,
+                       label=r"Radial $\Delta r \to 0$ ($\ell_{\max}=3$)")
+    ax_dr.invert_xaxis()
+    ax_dr.set_xlabel(r"Grid spacing $\Delta r$ (a.u.)")
+    ax_dr.set_ylabel(r"$E_0$ (a.u.)", labelpad=2.0)
+    ax_dr.set_ylim(-2.916, -2.901)
+    ax_dr.tick_params(labelsize=8.0)
 
-    v0_e = summary["he3d_vee0_check"]["imag_final_energy"]
-    sae_e = summary["he3d_sae_check"]["imag_final_energy"]
-    pct_err = abs(es_lm[-1] - PEKERIS_HE_AU) / abs(PEKERIS_HE_AU) * 100.0
-    ax.text(
-        0.03, 0.04,
-        (rf"Best ($\Delta r=0.10, \ell_{{\max}}=5$): $E_0 = {es_lm[-1]:.5f}\;\mathrm{{a.u.}}$ ({pct_err:.3f}\% err)" "\n"
-         rf"$V_{{ee}}=0$ check: $E_0 = {v0_e:.5f}\;\mathrm{{a.u.}}$ (exact $-4.0000$), $S_{{\mathrm{{vN}}}}=0$" "\n"
-         rf"3D Tong--Lin SAE He: $E_0 = {sae_e:.5f}\;\mathrm{{a.u.}}$ ($I_{{p,1}}=0.9037$)"),
-        transform=ax.transAxes, ha="left", va="bottom", fontsize=6.9,
-        bbox=dict(boxstyle="round,pad=0.24", facecolor="white", edgecolor="#cccccc", alpha=0.95),
-    )
+    # Unified external legend spanning the combined (c) cell
+    ax_c_hdr = fig.add_subplot(outer[1, 0], frameon=False)
+    ax_c_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_c_hdr.grid(False)
+    ax_c_hdr.legend([l_pek, l_lm, l_dr],
+                    [l_pek.get_label(), l_lm.get_label(), l_dr.get_label()],
+                    bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
+    ax_c_hdr.set_title(r"\textbf{(c)} 3D+3D He Ground-State Convergence vs.\ Pekeris ($0.015\%$ err)", pad=38)
 
     # ------------------------------------------------------------------
     # (d) Sparse CSR Chebyshev Dipole Speedup O(N_chan) vs Dense LU O(N_chan^3)
@@ -307,33 +297,32 @@ def generate_fig9(summary: dict) -> None:
     sp_dip = t_dense / t_sparse
 
     ax.loglog(nch, t_dense, "s-", color=C["orange"], markersize=6.0, linewidth=1.8,
-              label=r"Legacy dense LU dipole $\mathcal{O}(N_{\mathrm{chan}}^3)$")
+              label=r"Dense LU dipole $\mathcal{O}(N_{\mathrm{chan}}^3)$")
     ax.loglog(nch, t_sparse, "o-", color=C["blue"], markersize=6.2, linewidth=1.9,
-              label=r"New sparse CSR Chebyshev $\mathcal{O}(N_{\mathrm{chan}})$")
+              label=r"Sparse CSR Chebyshev $\mathcal{O}(N_{\mathrm{chan}})$")
     ax.loglog(nch, t_tot_dense, "s--", color=C["orange"], alpha=0.55, markersize=4.5, linewidth=1.2,
-              label=r"Total step time (dense dipole)")
+              label=r"Total step (dense dipole)")
     ax.loglog(nch, t_tot_sparse, "o--", color=C["green"], alpha=0.85, markersize=4.8, linewidth=1.35,
-              label=r"Total step time (sparse CSR dipole)")
+              label=r"Total step (sparse dipole)")
 
-    # Annotate top speedup cleanly below the blue curve
     ax.annotate(
         rf"$\mathbf{{{sp_dip[-1]:.1f}\times}}$ faster dipole!" "\n"
         rf"($\mathbf{{{t_tot_dense[-1]/t_tot_sparse[-1]:.1f}\times}}$ faster total step)",
-        xy=(nch[-1], t_sparse[-1]), xytext=(nch[-1] * 0.28, t_sparse[-1] * 0.14),
-        fontsize=7.8, color=C["blue"],
+        xy=(nch[-1], t_sparse[-1]), xytext=(nch[-1] * 0.25, t_sparse[-1] * 0.14),
+        fontsize=7.6, color=C["blue"],
         arrowprops=dict(arrowstyle="->", color=C["blue"], lw=1.1),
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#cccccc", alpha=0.94),
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#cccccc", alpha=0.96),
     )
 
     ax.set_xlabel(r"Coupled 3D+3D two-electron channels $N_{\mathrm{chan}}$ ($N_r=80$, 12 threads)")
     ax.set_ylabel(r"Wall time per real-time step (ms)")
-    ax.set_title(r"\textbf{(d)} \texttt{qprop2e} Algorithmic Upgrade: Sparse CSR Dipole")
     ax.set_xticks(nch)
     ax.set_xticklabels([str(int(x)) for x in nch])
-    ax.set_ylim(0.25, max(float(np.max(t_tot_dense)) * 2.5, 500.0))
-    ax.legend(loc="upper left", frameon=True, framealpha=0.95, edgecolor="#cccccc", fontsize=7.0)
+    ax.set_ylim(0.25, max(float(np.max(t_tot_dense)) * 2.2, 420.0))
+    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
+    ax.set_title(r"\textbf{(d)} \texttt{qprop2e} Algorithmic Upgrade: Sparse CSR Dipole", pad=38)
 
-    fig.subplots_adjust(left=0.075, right=0.96, top=0.935, bottom=0.075)
+    fig.subplots_adjust(left=0.07, right=0.96, top=0.885, bottom=0.07)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_path = FIGS / "fig9_natphot2026_der_replication_and_vee_switch.pdf"
     png_path = FIGS / "fig9_natphot2026_der_replication_and_vee_switch.png"

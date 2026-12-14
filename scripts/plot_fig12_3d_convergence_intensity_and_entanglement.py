@@ -275,17 +275,21 @@ def main() -> int:
         print("Awaiting Jobs 2481084/2481085; run with --allow-partial to preview.")
         return 0
 
-    fig = plt.figure(figsize=(11.9, 8.8))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.33, wspace=0.25)
+    fig = plt.figure(figsize=(13.4, 9.9))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.56, wspace=0.25)
+
+    leg_kw = dict(loc="lower center", frameon=True, framealpha=0.98,
+                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=6.4,
+                  borderpad=0.30, handlelength=1.7, columnspacing=0.9)
 
     # ------------------------------------------------------------------
     # (a) 3D+3D Convergence Audit (52ch vs 88ch vs dr=0.128/dt=0.008)
     # ------------------------------------------------------------------
     ax = fig.add_subplot(gs[0, 0])
     for r, col, lw, ls, lbl in [
-        (r090_52, C["blue"], 1.5, "-", r"52ch ($l_{\max}=4, L_{\max}=6$, $\Delta r=0.16, \Delta t=0.010$)"),
+        (r090_52, C["blue"], 1.5, "-", r"52ch ($l_{\max}=4, L_{\max}=6$, $\Delta r=0.16$)"),
         (r090_88, C["red"], 1.4, "--", r"88ch ($l_{\max}=5, L_{\max}=8$, 23.1M unk)"),
-        (r090_dr, C["green"], 1.35, "-.", r"52ch fine grid ($N_r=640, \Delta r=0.128, \Delta t=0.008$)"),
+        (r090_dr, C["green"], 1.35, "-.", r"52ch fine ($\Delta r=0.128, \Delta t=0.008$)"),
     ]:
         if r is None:
             continue
@@ -296,18 +300,22 @@ def main() -> int:
     ax.axvline(153.2, color=C["purple"], ls="--", lw=1.1, ymax=0.84)
     ax.set_xlim(5, 235)
     ax.set_ylim(1e-17, 1e3)
-    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.90)
+    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.92)
     ax.text(67.1, 260.0, r"He SER", fontsize=6.8, ha="center", va="top", color=C["black"], bbox=pill, zorder=6)
     ax.text(153.2, 260.0, r"$I_0+5.5U_p$", fontsize=6.8, ha="center", va="top", color=C["purple"], bbox=pill, zorder=6)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) ($I=9.0\!\times\!10^{14}\;\mathrm{W/cm^2}$)")
     ax.set_ylabel(r"3D HHG power $S(\Omega)/S_{\max}$")
-    ax.set_title(r"\textbf{(a)} 3D+3D Partial-Wave \& Radial/Temporal Convergence")
-    ax.legend(loc="lower left", frameon=True, framealpha=0.94, edgecolor="#cccccc", fontsize=6.3)
+    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
+    ax.set_title(r"\textbf{(a)} 3D+3D Partial-Wave \& Radial/Temporal Convergence", pad=40)
 
     # ------------------------------------------------------------------
-    # (b) Full 3D+3D 3-Intensity DER Scaling (0.90 / 1.50 / 2.00 e15)
+    # (b) Full 3D+3D 3-Intensity DER Scaling (clean side-by-side: spectra + cutoff fit)
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(gs[0, 1])
+    sub_b = gs[0, 1].subgridspec(1, 2, width_ratios=[1.60, 1.0], wspace=0.32)
+    ax = fig.add_subplot(sub_b[0, 0])
+    ax_cut = fig.add_subplot(sub_b[0, 1])
+
+    spec_lines = []
     for r, col, I15, cut55, ls in [
         (r090_52, C["green"], 0.90, 153.2, "-"),
         (r150_52, C["blue"], 1.50, 202.9, "-"),
@@ -316,41 +324,46 @@ def main() -> int:
     ]:
         if r is None:
             continue
-        m = (r["ev"] >= 5.0) & (r["ev"] <= 345.0)
-        lbl = (rf"$I={I15:.2f}\!\times\!10^{{15}}$ (88ch)" if r is r150_88
-               else rf"$I={I15:.2f}\!\times\!10^{{15}}\;\mathrm{{W/cm^2}}$ ($I_0+5.5U_p={cut55:.0f}\;\mathrm{{eV}}$)")
-        ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=1.45 if r is not r150_88 else 1.2, ls=ls, label=lbl)
+        m = (r["ev"] >= 5.0) & (r["ev"] <= 335.0)
+        lbl = (rf"$I={I15:.2f}$ (88ch)" if r is r150_88
+               else rf"$I={I15:.2f}\!\times\!10^{{15}}$ (DER {cut55:.0f}\;eV)")
+        l_s, = ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=1.45 if r is not r150_88 else 1.2, ls=ls, label=lbl)
+        spec_lines.append(l_s)
         if r is not r150_88:
-            # Stop dashed cutoff lines cleanly below the upper-right inset card
-            ymax_line = 0.50 if cut55 >= 170.0 else 0.84
-            ax.axvline(cut55, color=col, ls="--", lw=0.95, alpha=0.8, ymax=ymax_line)
+            ax.axvline(cut55, color=col, ls="--", lw=0.95, alpha=0.85, ymax=0.84)
 
-    ax.set_xlim(5, 345)
+    ax.text(153.2, 260.0, r"153", fontsize=6.4, ha="center", va="top", color=C["green"], bbox=pill, zorder=6)
+    ax.text(202.9, 260.0, r"203", fontsize=6.4, ha="center", va="top", color=C["blue"], bbox=pill, zorder=6)
+    ax.text(243.3, 260.0, r"243\;eV", fontsize=6.4, ha="center", va="top", color=C["red"], bbox=pill, zorder=6)
+    ax.set_xlim(5, 335)
     ax.set_ylim(1e-16, 1e3)
-    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) ($\lambda=400\;\mathrm{nm}$, full 3D+3D He)")
-    ax.set_ylabel(r"Normalized 3D HHG power $S(\Omega)/S_{\max}$")
-    ax.set_title(r"\textbf{(b)} Full 3D+3D He Intensity Scaling of DER Cutoff")
-    ax.legend(loc="lower left", frameon=True, framealpha=0.94, edgecolor="#cccccc", fontsize=6.4)
+    ax.set_xlabel(r"Photon energy $\hbar\Omega$ (eV)")
+    ax.set_ylabel(r"Normalized 3D HHG $S(\Omega)/S_{\max}$")
+    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
+              frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
+              fontsize=5.8, borderpad=0.28, handlelength=1.4, columnspacing=0.65)
 
-    # Unified sleek upper-right inset card strictly in empty sky space (zero curve/line overlap)
-    ax.add_patch(Rectangle((0.505, 0.515), 0.480, 0.465, transform=ax.transAxes,
-                           facecolor="white", edgecolor="#dddddd", lw=0.75, alpha=0.97, zorder=4))
-    ax_ins = ax.inset_axes([0.615, 0.605, 0.355, 0.355], zorder=5)
     sg = np.linspace(62, 150, 50)
     ug = (sg - IP1_EV) / 3.17
-    ax_ins.plot(sg, I0_EV + 4.70 * ug, "--", color=C["purple"], lw=1.0, label=r"$4.7U_p$")
-    ax_ins.plot(sg, I0_EV + 5.55 * ug, "-", color=C["red"], lw=1.1, label=r"$5.5U_p$")
-    ax_ins.errorbar([110, 120, 140], [230, 250, 280], yerr=6.2, fmt="^", color=C["black"], ms=4.2, lw=0.8, label=r"Exp.\ (2026)")
-    ax_ins.plot([x["cut_he_eV"] for x in audit["intensity_3d"]],
+    ax_cut.plot(sg, I0_EV + 4.70 * ug, "--", color=C["purple"], lw=1.05, label=r"$4.7U_p$")
+    ax_cut.plot(sg, I0_EV + 5.55 * ug, "-", color=C["red"], lw=1.15, label=r"$5.5U_p$")
+    ax_cut.errorbar([110, 120, 140], [230, 250, 280], yerr=6.2, fmt="^", color=C["black"], ms=4.5, lw=0.85, label=r"Exp.\ (2026)")
+    ax_cut.plot([x["cut_he_eV"] for x in audit["intensity_3d"]],
                 [x["measured_der_knee_eV"] for x in audit["intensity_3d"]],
-                "o", color=C["blue"], ms=5.0, label=r"3D+3D TDSE")
-    ax_ins.set_xlim(60, 148)
-    ax_ins.set_ylim(130, 305)
-    ax_ins.set_xlabel(r"SER cutoff (eV)", fontsize=6.4, labelpad=1.5)
-    ax_ins.set_ylabel(r"DER cutoff (eV)", fontsize=6.4, labelpad=1.5)
-    ax_ins.tick_params(labelsize=6.1)
-    ax_ins.set_facecolor("white")
-    ax_ins.legend(loc="upper left", fontsize=5.3, frameon=True, framealpha=0.95)
+                "o", color=C["blue"], ms=5.4, label=r"3D+3D TDSE")
+    ax_cut.set_xlim(60, 148)
+    ax_cut.set_ylim(130, 305)
+    ax_cut.set_xlabel(r"SER cutoff (eV)")
+    ax_cut.set_ylabel(r"DER cutoff (eV)", labelpad=2.0)
+    ax_cut.tick_params(labelsize=7.8)
+    ax_cut.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
+                  frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
+                  fontsize=5.8, borderpad=0.28, handlelength=1.3, columnspacing=0.6)
+
+    ax_b_hdr = fig.add_subplot(gs[0, 1], frameon=False)
+    ax_b_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_b_hdr.grid(False)
+    ax_b_hdr.set_title(r"\textbf{(b)} Full 3D+3D He Intensity Scaling \& Experiment Comparison", pad=40)
 
     # ------------------------------------------------------------------
     # (c) Live Sub-Cycle 3D+3D Entanglement S_vN(t) & Double Continuum P_II(t)
@@ -360,10 +373,10 @@ def main() -> int:
     lines = []
     for pair, col, ls, lbl in [
         (d_I090_52, C["green"], "-", r"$I=0.90\!\times\!10^{15}$ Full ($S_{\mathrm{vN}}$)"),
-        (d_I090_k0, C["orange"], "-.", r"$I=0.90\!\times\!10^{15}$ $K_{\max}=0$ ($S_{\mathrm{vN}}$)"),
+        (d_I090_k0, C["orange"], "-.", r"$I=0.90\!\times\!10^{15}$ $K_{\max}=0$"),
         (d_I150_52, C["blue"], "-", r"$I=1.50\!\times\!10^{15}$ Full ($S_{\mathrm{vN}}$)"),
         (d_I200_52, C["red"], "-", r"$I=2.00\!\times\!10^{15}$ Full ($S_{\mathrm{vN}}$)"),
-        (d_I150_v0, C["grey"], ":", r"$V_{ee}=0$ control ($S_{\mathrm{vN}}\equiv 0$)"),
+        (d_I150_v0, C["grey"], ":", r"$V_{ee}=0$ ($S_{\mathrm{vN}}\equiv 0$)"),
     ]:
         if pair[1] is None:
             continue
@@ -372,7 +385,6 @@ def main() -> int:
         l, = ax.plot(tr["t"][m_v] / T0_400, tr["s_vn"][m_v], color=col, ls=ls, lw=1.6, label=lbl)
         lines.append(l)
 
-    # Overlay P_II(t) for flagship high-I run on right log axis
     tr_hi = d_I200_52[1] if d_I200_52[1] is not None else d_I150_52[1]
     lbl_hi = r"$P_{\mathrm{II}}(t)$ ($2.00\!\times\!10^{15}$)" if d_I200_52[1] is not None else r"$P_{\mathrm{II}}(t)$ ($1.50\!\times\!10^{15}$)"
     l_pii, = ax2.semilogy(tr_hi["t"] / T0_400, np.maximum(tr_hi["p_ii"], 1e-9),
@@ -380,7 +392,7 @@ def main() -> int:
     lines.append(l_pii)
 
     ax.set_xlim(0, 8.0)
-    ax.set_ylim(-0.005, max(0.16, ax.get_ylim()[1] * 1.15))
+    ax.set_ylim(-0.005, max(0.16, ax.get_ylim()[1] * 1.12))
     ax2.set_ylim(1e-8, 2e-2)
     ax2.grid(False)
     ax.set_xlabel(r"Driving laser time $t / T_0$ ($\lambda=400\;\mathrm{nm}$, 8-cyc $\sin^2$)")
@@ -388,8 +400,10 @@ def main() -> int:
     ax2.set_ylabel(r"Double-continuum probability $P_{\mathrm{II}}(t)$", color=C["purple"])
     ax.tick_params(axis="y", labelcolor=C["blue"])
     ax2.tick_params(axis="y", labelcolor=C["purple"])
-    ax.set_title(r"\textbf{(c)} Real-Time 3D+3D Entanglement $S_{\mathrm{vN}}(t)$ \& $P_{\mathrm{II}}(t)$")
-    ax.legend(lines, [l.get_label() for l in lines], loc="upper left", frameon=True, framealpha=0.94, edgecolor="#cccccc", fontsize=6.2)
+    ax.legend(lines, [l.get_label() for l in lines], bbox_to_anchor=(0.5, 1.02), ncol=3,
+              loc="lower center", frameon=True, framealpha=0.98, facecolor="#fafafa",
+              edgecolor="#d4d4d4", fontsize=5.9, borderpad=0.28, handlelength=1.4, columnspacing=0.65)
+    ax.set_title(r"\textbf{(c)} Real-Time 3D+3D Entanglement $S_{\mathrm{vN}}(t)$ \& $P_{\mathrm{II}}(t)$", pad=40)
 
     # ------------------------------------------------------------------
     # (d) Live 2,304-Core 3D+3D Helium Gabor Map vs Classical 2e DER Trajectories
@@ -403,23 +417,24 @@ def main() -> int:
     tc, ev_g, logS = gabor_map_3d(tr_g["t"], tr_g["acc_z"], sigma_t=8.5, n_t=240, max_ev=max_ev)
     im = ax.pcolormesh(tc, ev_g, logS, shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True)
     sc = solve_semiclassical_trajectories(E0_g, OMEGA_400, n_cycles=8.0, envelope="sin2")
-    ax.plot(sc["t_cyc"], sc["he_ser_eV"], "-", color="white", lw=1.25, alpha=0.92, label=r"Classical He SER ($3.17U_p$)")
-    ax.plot(sc["t_cyc"], sc["hep_ser_eV"], ":", color="#ffe066", lw=1.25, alpha=0.95, label=r"Classical $\mathrm{He}^+$ ($3.17U_p$)")
-    ax.plot(sc["t_cyc"], sc["der_case1_eV"], "--", color="#ffb3ff", lw=1.4, alpha=0.95, label=r"Classical DER Case I ($4.70U_p$)")
-    ax.plot(sc["t_cyc"], sc["der_case2_eV"], "-", color="#ff5555", lw=1.55, alpha=0.95, label=r"Classical DER Case II ($5.55U_p$)")
+    ax.plot(sc["t_cyc"], sc["he_ser_eV"], "-", color="white", lw=1.25, alpha=0.92, label=r"He SER ($3.17U_p$)")
+    ax.plot(sc["t_cyc"], sc["hep_ser_eV"], ":", color="#ffe066", lw=1.25, alpha=0.95, label=r"$\mathrm{He}^+$ ($3.17U_p$)")
+    ax.plot(sc["t_cyc"], sc["der_case1_eV"], "--", color="#ffb3ff", lw=1.4, alpha=0.95, label=r"DER Case I ($4.70U_p$)")
+    ax.plot(sc["t_cyc"], sc["der_case2_eV"], "-", color="#ff5555", lw=1.55, alpha=0.95, label=r"DER Case II ($5.55U_p$)")
     ax.grid(False)
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(5.0, max_ev)
     ax.set_xlabel(rf"Driving laser time $t / T_0$ (3D+3D He, $I={I_lbl}\;\mathrm{{W/cm^2}}$)")
     ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    ax.set_title(r"\textbf{(d)} Live 3D+3D Quantum Gabor Map vs.\ Classical DER")
-    ax.legend(loc="upper left", frameon=True, framealpha=0.84, facecolor="#1a1a2e",
-              edgecolor="#666688", labelcolor="white", fontsize=6.2)
+    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
+              frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
+              labelcolor="white", fontsize=6.3, borderpad=0.30, handlelength=1.7, columnspacing=1.0)
+    ax.set_title(r"\textbf{(d)} Live 3D+3D Quantum Gabor Map vs.\ Classical DER", pad=40)
     cbar = fig.colorbar(im, ax=ax, pad=0.02, fraction=0.046)
     cbar.set_label(r"$\log_{10} S_{\mathrm{3D}}(t,\Omega)$", fontsize=8.0)
     cbar.ax.tick_params(labelsize=7.5)
 
-    fig.subplots_adjust(left=0.075, right=0.945, top=0.935, bottom=0.08)
+    fig.subplots_adjust(left=0.07, right=0.945, top=0.885, bottom=0.07)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_p = FIGS / "fig12_3d_convergence_scaling_entanglement_gabor.pdf"
     png_p = FIGS / "fig12_3d_convergence_scaling_entanglement_gabor.png"
