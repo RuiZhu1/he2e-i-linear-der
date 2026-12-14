@@ -222,26 +222,39 @@ def generate_fig9(summary: dict) -> None:
     # ------------------------------------------------------------------
     # (b) Time-Frequency Gabor Spectrogram (replicating Wang et al. Fig. 4a)
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(outer[0, 1])
+    sub_b = outer[0, 1].subgridspec(1, 2, width_ratios=[1.0, 0.048], wspace=0.045)
+    ax = fig.add_subplot(sub_b[0, 0])
+    cax = fig.add_subplot(sub_b[0, 1])
     pcm = ax.pcolormesh(
         t_cyc, e_axis, np.log10(S_tf),
         shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True,
     )
-    ax.axhline(CUT_HE_EV, color="white", linestyle=":", linewidth=1.15)
-    ax.axhline(CUT_HEP_EV, color="#ffdd77", linestyle=":", linewidth=1.15)
-    ax.axhline(CUT_DER55_EV, color="#ff6666", linestyle="--", linewidth=1.25)
-    ax.text(0.22, CUT_HE_EV - 6, r"He SER ($131\;\mathrm{eV}$)", color="white", fontsize=8.8, va="top")
-    ax.text(0.22, CUT_HEP_EV + 6, r"$\mathrm{He}^+$ SER ($161\;\mathrm{eV}$)", color="#ffdd77", fontsize=8.8, va="bottom")
-    ax.text(0.22, CUT_DER55_EV + 6, r"DER cutoff ($I_0+5.5U_p = 264\;\mathrm{eV}$)", color="#ffcccc", fontsize=8.8, va="bottom")
+    l_he = ax.axhline(CUT_HE_EV, color="white", linestyle=":", linewidth=1.35,
+                      label=r"He SER ($131\;\mathrm{eV}$)")
+    l_hep = ax.axhline(CUT_HEP_EV, color="#ffdd77", linestyle=":", linewidth=1.35,
+                       label=r"$\mathrm{He}^+$ SER ($161\;\mathrm{eV}$)")
+    l_der = ax.axhline(CUT_DER55_EV, color="#ff6666", linestyle="--", linewidth=1.45,
+                       label=r"DER ($I_0+5.5U_p = 264\;\mathrm{eV}$)")
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(0.0, 315.0)
     ax.set_xlabel(r"Driving laser time $t / T_0$")
     ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    ax.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0, pad=10)
     ax.grid(False)
-    cbar = fig.colorbar(pcm, ax=ax, pad=0.02, fraction=0.046)
+    cbar = fig.colorbar(pcm, cax=cax)
     cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=9.8)
     cbar.ax.tick_params(labelsize=8.8)
+
+    ax_b_hdr = fig.add_subplot(outer[0, 1], frameon=False)
+    ax_b_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_b_hdr.grid(False)
+    ax_b_hdr.legend(
+        [l_he, l_hep, l_der], [l_he.get_label(), l_hep.get_label(), l_der.get_label()],
+        bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
+        frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
+        labelcolor="white", fontsize=8.6, borderpad=0.26, handlelength=1.45,
+        handletextpad=0.38, columnspacing=0.75,
+    )
+    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (c) 3D+3D He Ground-State Convergence vs Exact Pekeris (Option A: E0 + Delta E in meV)

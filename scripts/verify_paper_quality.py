@@ -14,7 +14,10 @@ from __future__ import annotations
 import argparse
 import ast
 import re
+import shutil
+import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
@@ -633,6 +636,60 @@ def check_pdfs_exist(root: Path) -> CheckResult:
     return CheckResult("Paper PDFs (Fig 1-4)", False, "FAIL", f"{len(issues)} PDF error(s)", issues)
 
 
+def check_panel_alignment(root: Path, tol_pt: float = 0.5) -> CheckResult:
+    """Verify exact horizontal (a)-(b), (c)-(d) and vertical (a)-(c), (b)-(d) alignment in PDFs."""
+    if shutil.which("pdftotext") is None:
+        return CheckResult("Panel (a)-(d) align", True, "SKIP", "pdftotext not available")
+
+    ns = {"x": "http://www.w3.org/1999/xhtml"}
+    issues: List[str] = []
+    max_err = 0.0
+
+    for fig_lbl, _script_rel, pdf_rel in PAPER_FIGURES:
+        pdf_path = root / pdf_rel
+        if not pdf_path.exists():
+            issues.append(f"{fig_lbl}: missing {pdf_rel}")
+            continue
+        out = subprocess.check_output(["pdftotext", "-bbox", str(pdf_path), "-"], text=True)
+        xml_root = ET.fromstring(out)
+        coords: Dict[str, Tuple[float, float]] = {}
+        for w in xml_root.findall(".//x:word", ns):
+            if w.text in ("(a)", "(b)", "(c)", "(d)") and w.text not in coords:
+                coords[w.text] = (float(w.attrib["xMin"]), float(w.attrib["yMin"]))
+        missing = [k for k in ("(a)", "(b)", "(c)", "(d)") if k not in coords]
+        if missing:
+            issues.append(f"{fig_lbl}: missing panel label(s) {missing}")
+            continue
+        dy_top = abs(coords["(a)"][1] - coords["(b)"][1])
+        dy_bot = abs(coords["(c)"][1] - coords["(d)"][1])
+        dx_lft = abs(coords["(a)"][0] - coords["(c)"][0])
+        dx_rgt = abs(coords["(b)"][0] - coords["(d)"][0])
+        max_err = max(max_err, dy_top, dy_bot, dx_lft, dx_rgt)
+        if dy_top > tol_pt:
+            issues.append(f"{fig_lbl}: (a)-(b) vertical drift {dy_top:.1f} pt > {tol_pt} pt")
+        if dy_bot > tol_pt:
+            issues.append(f"{fig_lbl}: (c)-(d) vertical drift {dy_bot:.1f} pt > {tol_pt} pt")
+        if dx_lft > tol_pt:
+            issues.append(f"{fig_lbl}: (a)-(c) horizontal drift {dx_lft:.1f} pt > {tol_pt} pt")
+        if dx_rgt > tol_pt:
+            issues.append(f"{fig_lbl}: (b)-(d) horizontal drift {dx_rgt:.1f} pt > {tol_pt} pt")
+
+    if not issues:
+        return CheckResult(
+            "Panel (a)-(d) align",
+            True,
+            "PASS",
+            f"All 4 figures aligned within {max_err:.2f} pt (row & col)",
+        )
+    return CheckResult(
+        "Panel (a)-(d) align",
+        False,
+        "FAIL",
+        f"{len(issues)} alignment drift(s)",
+        issues,
+    )
+
+
 def check_plot_script(root: Path, fig_lbl: str, script_rel: str) -> Tuple[CheckResult, CheckResult]:
     script_path = root / script_rel
     if not script_path.exists():
@@ -768,6 +825,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         check_tex_urls_and_data_availability(tex_path),
         check_latex_log(log_path),
         check_pdfs_exist(root),
+        check_panel_alignment(root),
     ]
     for fig_lbl, script_rel, _pdf_rel in PAPER_FIGURES:
         label_res, font_res = check_plot_script(root, fig_lbl, script_rel)

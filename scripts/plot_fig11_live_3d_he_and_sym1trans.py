@@ -385,10 +385,10 @@ def main() -> int:
     # Panel (c): Live 1N -> 2N -> 4N (576 -> 2,304 cores) Strong Scaling: Single- vs Two-Transpose
     ax_c = fig.add_subplot(gs[1, 0])
     for key, col, mk, ls, lbl in [
-        ("nr480_52ch_2trans", C["blue"], "o", "--", r"52ch, 12.0M elem.\ (Two-transpose)"),
-        ("nr480_52ch_1trans", C["blue"], "s", "-", r"52ch, 12.0M elem.\ (Single-transpose)"),
-        ("nr320_88ch_2trans", C["red"], "^", "--", r"88ch, 9.0M elem.\ (Two-transpose)"),
-        ("nr320_88ch_1trans", C["red"], "D", "-", r"88ch, 9.0M elem.\ (Single-transpose)"),
+        ("nr480_52ch_2trans", C["blue"], "o", "--", r"52ch (Two-trans.)"),
+        ("nr480_52ch_1trans", C["blue"], "s", "-", r"52ch (Single-trans.)"),
+        ("nr320_88ch_2trans", C["red"], "^", "--", r"88ch (Two-trans.)"),
+        ("nr320_88ch_1trans", C["red"], "D", "-", r"88ch (Single-trans.)"),
     ]:
         dmap = scaling[key]
         if not dmap:
@@ -402,16 +402,16 @@ def main() -> int:
         d1 = scaling["nr480_52ch_2trans"][1]
         y1 = (d1["total_unknowns"] * d1["real_steps"]) / (d1["real_wall_ms"] * 1e6)
         xg = np.array([576.0, 1152.0, 2304.0])
-        ax_c.plot(xg, y1 * (xg / 576.0), ":", color=C["grey"], lw=1.2, label=r"Ideal linear from 1N (576c)")
+        ax_c.plot(xg, y1 * (xg / 576.0), ":", color=C["grey"], lw=1.2, label=r"Ideal linear (1N)")
 
     ax_c.set_xticks([576, 1152, 2304])
     ax_c.set_xticklabels([r"\shortstack{576\\(1N)}", r"\shortstack{1,152\\(2N)}", r"\shortstack{2,304\\(4N)}"])
     ax_c.set_xlabel(r"Compute cores")
     ax_c.set_ylabel(r"Throughput ($10^9$ grid-element steps / s)")
-    ax_c.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
+    ax_c.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=3,
                 frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-                fontsize=8.6, borderpad=0.28, handlelength=1.5, handletextpad=0.38, columnspacing=0.75)
-    ax_c.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=58)
+                fontsize=8.5, borderpad=0.26, handlelength=1.2, handletextpad=0.30, columnspacing=0.55)
+    ax_c.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
 
     # Panel (d): Stacked Per-Phase Time Breakdown (ms/step)
     ax_d = fig.add_subplot(gs[1, 1])

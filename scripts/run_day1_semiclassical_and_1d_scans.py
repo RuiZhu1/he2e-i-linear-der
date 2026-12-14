@@ -257,34 +257,42 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
     # ------------------------------------------------------------------
     # (a) Quantum TDSE Gabor Map + Exact Classical 2e Semiclassical Overlay
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(outer[0, 0])
+    sub_a = outer[0, 0].subgridspec(1, 2, width_ratios=[1.0, 0.048], wspace=0.045)
+    ax = fig.add_subplot(sub_a[0, 0])
+    cax = fig.add_subplot(sub_a[0, 1])
     tr225 = load_csv(NP_DIR / "np2026_1d_he_full.csv")
     t_cyc, e_axis, S_tf = gabor_spectrogram_ev(tr225["t"], tr225["acc"], OMEGA_400, e_max_ev=315.0)
     pcm = ax.pcolormesh(
         t_cyc, e_axis, np.log10(S_tf),
         shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True,
     )
-    ax.plot(sc_225["t_cyc"], sc_225["he_ser_eV"], "-", color="white", linewidth=1.35, alpha=0.92,
-            label=r"He SER ($3.17U_p$)")
-    ax.plot(sc_225["t_cyc"], sc_225["hep_ser_eV"], ":", color="#ffee88", linewidth=1.35, alpha=0.95,
-            label=r"$\mathrm{He}^+$ ($3.17U_p$)")
-    ax.plot(sc_225["t_cyc"], sc_225["der_case1_eV"], "--", color="#ffb3ff", linewidth=1.45,
-            label=r"DER Case I ($4.70U_p$)")
-    ax.plot(sc_225["t_cyc"], sc_225["der_case2_eV"], "-", color="#ff5555", linewidth=1.65,
-            label=r"DER Case II ($5.55U_p$)")
+    l_s1, = ax.plot(sc_225["t_cyc"], sc_225["he_ser_eV"], "-", color="white", linewidth=1.35, alpha=0.92,
+                    label=r"He SER ($3.17U_p$)")
+    l_s2, = ax.plot(sc_225["t_cyc"], sc_225["hep_ser_eV"], ":", color="#ffee88", linewidth=1.35, alpha=0.95,
+                    label=r"$\mathrm{He}^+$ ($3.17U_p$)")
+    l_d1, = ax.plot(sc_225["t_cyc"], sc_225["der_case1_eV"], "--", color="#ffb3ff", linewidth=1.45,
+                    label=r"DER Case I ($4.70U_p$)")
+    l_d2, = ax.plot(sc_225["t_cyc"], sc_225["der_case2_eV"], "-", color="#ff5555", linewidth=1.65,
+                    label=r"DER Case II ($5.55U_p$)")
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(0.0, 315.0)
     ax.set_xlabel(r"Driving laser time $t / T_0$")
     ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.grid(False)
-    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
-              frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
-              labelcolor="white", fontsize=8.7, borderpad=0.28, handlelength=1.5,
-              handletextpad=0.38, columnspacing=0.8)
-    ax.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
-    cbar = fig.colorbar(pcm, ax=ax, pad=0.02, fraction=0.046)
+    cbar = fig.colorbar(pcm, cax=cax)
     cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=9.8)
     cbar.ax.tick_params(labelsize=8.8)
+
+    ax_a_hdr = fig.add_subplot(outer[0, 0], frameon=False)
+    ax_a_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_a_hdr.grid(False)
+    a_handles = [l_s1, l_s2, l_d1, l_d2]
+    ax_a_hdr.legend(a_handles, [h.get_label() for h in a_handles],
+                    bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
+                    frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
+                    labelcolor="white", fontsize=8.6, borderpad=0.26, handlelength=1.45,
+                    handletextpad=0.38, columnspacing=0.75)
+    ax_a_hdr.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (b) 400 nm Intensity Scan (clean side-by-side: spectra + cutoff fit)
@@ -364,7 +372,7 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
     ax.set_ylabel(r"Normalized HHG power $S(\Omega) / S_{\max}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=3, loc="lower center",
               frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-              fontsize=8.6, borderpad=0.26, handlelength=1.25, handletextpad=0.3, columnspacing=0.55)
+              fontsize=8.5, borderpad=0.24, handlelength=1.05, handletextpad=0.26, columnspacing=0.40)
     ax.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------

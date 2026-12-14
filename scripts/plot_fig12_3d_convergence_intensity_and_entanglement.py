@@ -287,8 +287,8 @@ def main() -> int:
     # ------------------------------------------------------------------
     ax = fig.add_subplot(gs[0, 0])
     for r, col, lw, ls, lbl in [
-        (r090_52, C["blue"], 1.55, "-", r"52ch ($l_{\max}\!=\!4, L_{\max}\!=\!6, \Delta r\!=\!0.16$)"),
-        (r090_88, C["red"], 1.45, "--", r"88ch ($l_{\max}\!=\!5, L_{\max}\!=\!8$, 23.1M elem.)"),
+        (r090_52, C["blue"], 1.55, "-", r"52ch ($l_{\max}\!=\!4, L_{\max}\!=\!6$)"),
+        (r090_88, C["red"], 1.45, "--", r"88ch ($l_{\max}\!=\!5, L_{\max}\!=\!8$)"),
         (r090_dr, C["green"], 1.4, "-.", r"52ch fine ($\Delta r\!=\!0.128, \Delta t\!=\!0.008$)"),
     ]:
         if r is None:
@@ -390,7 +390,7 @@ def main() -> int:
     lines = []
     for pair, col, ls, lbl in [
         (d_I090_52, C["green"], "-", r"$0.90\!\times\!10^{15}$ Full"),
-        (d_I090_k0, C["orange"], "-.", r"$0.90\!\times\!10^{15}$ ($K_{\max}\!=\!0$)"),
+        (d_I090_k0, C["orange"], "-.", r"$0.90$ ($K_{\max}\!=\!0$)"),
         (d_I150_52, C["blue"], "-", r"$1.50\!\times\!10^{15}$ Full"),
         (d_I200_52, C["red"], "-", r"$2.00\!\times\!10^{15}$ Full"),
         (d_I150_v0, C["grey"], ":", r"$V_{ee}\!=\!0$ ($S_{\mathrm{vN}}\!\equiv\!0$)"),
@@ -403,7 +403,7 @@ def main() -> int:
         lines.append(l)
 
     tr_hi = d_I200_52[1] if d_I200_52[1] is not None else d_I150_52[1]
-    lbl_hi = r"$P_{\mathrm{II}}(t)$ ($2.00\!\times\!10^{15}$)" if d_I200_52[1] is not None else r"$P_{\mathrm{II}}(t)$ ($1.50\!\times\!10^{15}$)"
+    lbl_hi = r"$P_{\mathrm{II}}$ ($2.00\!\times\!10^{15}$)" if d_I200_52[1] is not None else r"$P_{\mathrm{II}}$ ($1.50\!\times\!10^{15}$)"
     l_pii, = ax2.semilogy(tr_hi["t"] / T0_400, np.maximum(tr_hi["p_ii"], 1e-9),
                           color=C["purple"], ls="--", lw=1.4, alpha=0.88, label=lbl_hi)
     lines.append(l_pii)
@@ -438,14 +438,16 @@ def main() -> int:
     ax2.tick_params(axis="y", labelcolor=C["purple"])
     ax.legend(lines, [l.get_label() for l in lines], bbox_to_anchor=(0.5, 1.02), ncol=3,
               loc="lower center", frameon=True, framealpha=0.98, facecolor="#fafafa",
-              edgecolor="#d4d4d4", fontsize=8.6, borderpad=0.26, handlelength=1.25,
-              handletextpad=0.32, columnspacing=0.55)
+              edgecolor="#d4d4d4", fontsize=8.5, borderpad=0.24, handlelength=1.1,
+              handletextpad=0.28, columnspacing=0.45)
     ax.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (d) Live 2,304-Core 3D+3D Helium Gabor Map vs Classical 2e DER Trajectories
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(gs[1, 1])
+    sub_d = gs[1, 1].subgridspec(1, 2, width_ratios=[1.0, 0.048], wspace=0.045)
+    ax = fig.add_subplot(sub_d[0, 0])
+    cax = fig.add_subplot(sub_d[0, 1])
     if d_I200_52[1] is not None:
         tr_g, E0_g, I_lbl, max_ev = d_I200_52[1], 0.238724, r"2.00\!\times\!10^{15}", 285.0
     else:
@@ -454,23 +456,29 @@ def main() -> int:
     tc, ev_g, logS = gabor_map_3d(tr_g["t"], tr_g["acc_z"], sigma_t=8.5, n_t=240, max_ev=max_ev)
     im = ax.pcolormesh(tc, ev_g, logS, shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True)
     sc = solve_semiclassical_trajectories(E0_g, OMEGA_400, n_cycles=8.0, envelope="sin2")
-    ax.plot(sc["t_cyc"], sc["he_ser_eV"], "-", color="white", lw=1.3, alpha=0.92, label=r"He SER ($3.17U_p$)")
-    ax.plot(sc["t_cyc"], sc["hep_ser_eV"], ":", color="#ffe066", lw=1.3, alpha=0.95, label=r"$\mathrm{He}^+$ ($3.17U_p$)")
-    ax.plot(sc["t_cyc"], sc["der_case1_eV"], "--", color="#ffb3ff", lw=1.45, alpha=0.95, label=r"DER Case I ($4.70U_p$)")
-    ax.plot(sc["t_cyc"], sc["der_case2_eV"], "-", color="#ff5555", lw=1.6, alpha=0.95, label=r"DER Case II ($5.55U_p$)")
+    l_s1, = ax.plot(sc["t_cyc"], sc["he_ser_eV"], "-", color="white", lw=1.3, alpha=0.92, label=r"He SER ($3.17U_p$)")
+    l_s2, = ax.plot(sc["t_cyc"], sc["hep_ser_eV"], ":", color="#ffe066", lw=1.3, alpha=0.95, label=r"$\mathrm{He}^+$ ($3.17U_p$)")
+    l_d1, = ax.plot(sc["t_cyc"], sc["der_case1_eV"], "--", color="#ffb3ff", lw=1.45, alpha=0.95, label=r"DER Case I ($4.70U_p$)")
+    l_d2, = ax.plot(sc["t_cyc"], sc["der_case2_eV"], "-", color="#ff5555", lw=1.6, alpha=0.95, label=r"DER Case II ($5.55U_p$)")
     ax.grid(False)
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(5.0, max_ev)
     ax.set_xlabel(r"Driving laser time $t / T_0$")
     ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
-              frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
-              labelcolor="white", fontsize=8.7, borderpad=0.28, handlelength=1.5,
-              handletextpad=0.38, columnspacing=0.8)
-    ax.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
-    cbar = fig.colorbar(im, ax=ax, pad=0.02, fraction=0.046)
+    cbar = fig.colorbar(im, cax=cax)
     cbar.set_label(r"$\log_{10} S_{\mathrm{3D}}(t,\Omega)$", fontsize=9.8)
     cbar.ax.tick_params(labelsize=8.8)
+
+    ax_d_hdr = fig.add_subplot(gs[1, 1], frameon=False)
+    ax_d_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_d_hdr.grid(False)
+    d_handles = [l_s1, l_s2, l_d1, l_d2]
+    ax_d_hdr.legend(d_handles, [h.get_label() for h in d_handles],
+                    bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
+                    frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
+                    labelcolor="white", fontsize=8.6, borderpad=0.26, handlelength=1.45,
+                    handletextpad=0.38, columnspacing=0.75)
+    ax_d_hdr.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
 
     fig.subplots_adjust(left=0.075, right=0.945, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)
