@@ -1,7 +1,7 @@
 TEX = manuscript_apl_cp
 BIB = refs_apl_cp.bib
 
-.PHONY: all pdf jphysb preview clean
+.PHONY: all pdf preview clean
 
 all: pdf
 
@@ -12,12 +12,6 @@ $(TEX).pdf: $(TEX).tex $(BIB)
 	bibtex $(TEX)
 	pdflatex -interaction=nonstopmode -halt-on-error $(TEX).tex
 	pdflatex -interaction=nonstopmode -halt-on-error $(TEX).tex
-
-jphysb: manuscript_jphysb.tex refs.bib
-	pdflatex -interaction=nonstopmode -halt-on-error manuscript_jphysb.tex
-	bibtex manuscript_jphysb
-	pdflatex -interaction=nonstopmode -halt-on-error manuscript_jphysb.tex
-	pdflatex -interaction=nonstopmode -halt-on-error manuscript_jphysb.tex
 
 preview: $(TEX).pdf
 	mkdir -p preview
