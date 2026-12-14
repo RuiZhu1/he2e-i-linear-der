@@ -2,7 +2,7 @@
 
 ![3D+3D Helium DER Live Hero](docs/assets/hero_3d_der_live.svg)
 
-**Exact full-dimensional (3D+3D) two-electron time-dependent Schrödinger equation (TDSE) solvers for correlated high-harmonic generation (HHG) and double-electron recombination (DER) in helium, scaling to 2,304 cores on the Shenzhen NSCCSZ LineShine supercomputer.** Without reduced-dimensionality or active-space approximations, the solver reproduces experimental $400\,\mathrm{nm}$ dual-cutoff HHG spectra reaching the $270\,\mathrm{eV}$ soft-x-ray water window, isolates a $10^4\text{--}10^5\times$ electron--electron correlation enhancement, and tracks real-time 3D two-electron von Neumann entanglement.
+**Exact full-dimensional (3D+3D) two-electron time-dependent Schrödinger equation (TDSE) solvers for correlated high-harmonic generation (HHG) and double-electron recombination (DER) in helium, scaling to 2,304 cores on the Shenzhen NSCCSZ LineShine supercomputer.** Without reduced-dimensionality or active-space approximations, the solver reproduces experimental $400\,\mathrm{nm}$ dual-cutoff HHG spectra reaching the $270\,\mathrm{eV}$ soft-x-ray water window, isolates a $10^4\text{--}10^5$-fold electron--electron correlation enhancement, and tracks real-time 3D two-electron von Neumann entanglement.
 
 **Explore Visually:**
 [Interactive 3D Web Lab (EN)](docs/index.html) ([Live GitHub Pages](https://ruizhu1.github.io/lineshine-tdse/)) ·
@@ -16,9 +16,9 @@
 
 | Measured 3D+3D DER Cutoff | Correlation Gain (vs. $V_{ee}=0$) | Mid-Pulse 3D Entanglement Surge | 4-Node LineShine Scaling |
 | :---: | :---: | :---: | :---: |
-| **`269.6 eV`** ($I = 2.0\times 10^{15}\,\mathrm{W/cm^2}$) | **`1.6×10⁴× – 1.7×10⁵×`** | **`3.55×`** ($S_{\mathrm{vN}}: 0.060 \to 0.214$) | **`93.4% – 96.7%`** efficiency (`2,304` cores) |
+| **`269.6 eV`** ($I = 2.0\times 10^{15}\,\mathrm{W/cm^2}$) | **`Factor 1.6×10⁴ – 1.7×10⁵`** | **`3.55-fold`** ($S_{\mathrm{vN}}: 0.060 \to 0.214$) | **`93.4% – 96.7%`** efficiency (`2,304` cores) |
 
-- **Sparse $O(N_{\mathrm{chan}})$ Chebyshev Dipole Propagator**: Replaces $O(N_{\mathrm{chan}}^3)$ dense diagonalization for a $16.7\times\text{--}31.5\times$ dipole speedup at exact unitarity.
+- **Sparse $O(N_{\mathrm{chan}})$ Chebyshev Dipole Propagator**: Replaces $O(N_{\mathrm{chan}}^3)$ dense diagonalization for a $16.7\text{--}31.5$-fold dipole speedup at exact unitarity.
 - **Exchange-Symmetry Single-Transpose ADI**: Exploits exact two-electron exchange symmetry to cut global inter-node transpose communication in half ($-49.5\%$), delivering $1.42\times 10^9$ grid-element steps/s across 2,304 cores.
 - **Strict Convergence & Atomic Benchmarks**: Reproduces the Pekeris helium ground state within $0.015\%$ and converges 3D+3D DER cutoffs within $0.25\%\text{--}0.51\%$ up to $88$ coupled channels ($2.92\times 10^7$ complex wavefunction grid elements).
 

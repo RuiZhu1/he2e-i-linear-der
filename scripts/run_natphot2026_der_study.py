@@ -212,7 +212,7 @@ def generate_fig9(summary: dict) -> None:
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
     ax.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
     ax.annotate(
-        r"DER plateau" "\n" r"$>10^4\times$ over" "\n" r"$V_{ee}\!=\!0$",
+        r"DER plateau" "\n" r"$>10^4$-fold over" "\n" r"$V_{ee}\!=\!0$",
         xy=(250, 2.5e-12), xytext=(326, 3e-6),
         ha="right", va="center", fontsize=8.5, color=C["blue"], zorder=7,
         arrowprops=dict(arrowstyle="->", color=C["blue"], lw=1.15),
@@ -276,7 +276,7 @@ def generate_fig9(summary: dict) -> None:
         bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="#cbd5e1", alpha=0.95),
     )
     ax.annotate(
-        r"$\ell_{\max}\!=\!5$: $+12\;\mathrm{meV}$" "\n" r"($0.015\%$, $\mathbf{58\times}$ drop)",
+        r"$\ell_{\max}\!=\!5$: $+12\;\mathrm{meV}$" "\n" r"($0.015\%$, \textbf{58-fold} drop)",
         xy=(lms[-1], es_lm[-1]), xytext=(1.25, -2.8925),
         fontsize=8.5, color=C["red"], ha="left", va="center",
         arrowprops=dict(arrowstyle="->", color=C["red"], lw=1.0, shrinkB=4),
@@ -349,8 +349,8 @@ def generate_fig9(summary: dict) -> None:
               label=r"Total step (sparse dipole)")
 
     ax.annotate(
-        rf"$\mathbf{{{sp_dip[-1]:.1f}\times}}$ faster dipole!" "\n"
-        rf"($\mathbf{{{t_tot_dense[-1]/t_tot_sparse[-1]:.1f}\times}}$ faster total step)",
+        rf"\textbf{{{sp_dip[-1]:.1f}-fold}} faster dipole" "\n"
+        rf"(\textbf{{{t_tot_dense[-1]/t_tot_sparse[-1]:.1f}-fold}} faster total step)",
         xy=(nch[-1], t_sparse[-1]), xytext=(nch[-1] * 0.22, t_sparse[-1] * 0.14),
         fontsize=8.8, color=C["blue"],
         arrowprops=dict(arrowstyle="->", color=C["blue"], lw=1.15),

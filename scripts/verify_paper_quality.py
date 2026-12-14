@@ -71,6 +71,7 @@ TEX_FORBIDDEN_PATTERNS: Sequence[Tuple[str, re.Pattern[str]]] = (
     ("Miller", re.compile(r"\bMiller\b")),
     ("intra-NUMA", re.compile(r"\bintra[-\s]+NUMA\b", re.IGNORECASE)),
     ("MPI-IO", re.compile(r"\bMPI[-\s]+IO\b")),
+    ("trailing-multiplier-x", re.compile(r"(?:[0-9\}])\s*(?:\\times|×)(?=\s*(?:\$|[\}\)\.,;]|$))")),
 )
 
 # Forbidden raw code labels in plotted matplotlib titles/axes/legends/annotations.
@@ -84,6 +85,7 @@ PLOT_FORBIDDEN_PATTERNS: Sequence[Tuple[str, re.Pattern[str]]] = (
     ("CSR", re.compile(r"\bCSR\b")),
     ("Horner", re.compile(r"\bHorner\b")),
     ("HMPI", re.compile(r"\bHMPI\b")),
+    ("trailing-multiplier-x", re.compile(r"(?:[0-9\}]|\{\.\.\.\})\s*(?:\\times|×)(?=\s*(?:\$|[\}\)\.,;\!]|$|\s+[a-zA-Z]))")),
 )
 
 REQUIRED_RCPARAMS_MIN_PT: Dict[str, float] = {

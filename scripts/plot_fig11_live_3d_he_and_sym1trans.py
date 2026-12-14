@@ -362,7 +362,7 @@ def main() -> int:
             r"\textbf{(a)}",
             xmax=250.0,
             enh_x=138.0,
-            enh_label=r"$\mathbf{1.7\!\times\!10^5\times}$" "\n" r"over $V_{ee}\!=\!0$",
+            enh_label=r"Factor $\mathbf{1.7\!\times\!10^5}$" "\n" r"over $V_{ee}\!=\!0$",
         )
     else:
         ax_a.text(0.5, 0.5, "Awaiting 3D+3D He I=0.90e15 data", ha="center", va="center", transform=ax_a.transAxes)
@@ -376,7 +376,7 @@ def main() -> int:
             r"\textbf{(b)}",
             xmax=300.0,
             enh_x=190.0,
-            enh_label=r"$\mathbf{8.3\!\times\!10^4\times}$" "\n" r"over $V_{ee}\!=\!0$",
+            enh_label=r"Factor $\mathbf{8.3\!\times\!10^4}$" "\n" r"over $V_{ee}\!=\!0$",
         )
     else:
         ax_b.text(0.5, 0.5, "Awaiting 4N 3D+3D He I=1.50e15 data", ha="center", va="center", transform=ax_b.transAxes)

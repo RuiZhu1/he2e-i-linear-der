@@ -392,7 +392,7 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
                     zorder=6)
         ax.text(
             0.28, 2.2e-14,
-            r"$\mathbf{\sim\!10^5\times}$ \textbf{turn-on}" "\n" r"($\lambda_{ee}: 0\to 0.25$)",
+            r"$\mathbf{\sim\!10^5}$\textbf{-fold turn-on}" "\n" r"($\lambda_{ee}: 0\to 0.25$)",
             fontsize=8.8, color=C["blue"], ha="left", va="center", zorder=7,
             bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#93c5fd", alpha=0.96),
         )

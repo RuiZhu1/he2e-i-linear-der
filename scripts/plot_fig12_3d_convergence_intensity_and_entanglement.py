@@ -422,7 +422,7 @@ def main() -> int:
                     zorder=6)
         ax.text(
             0.70, 0.5 * (svn0 + svn_pk) + 0.015,
-            r"$\mathbf{3.55\times}$ \textbf{surge}" "\n" r"($0.060\to 0.214$)",
+            r"\textbf{3.55-fold surge}" "\n" r"($0.060\to 0.214$)",
             fontsize=8.8, color=C["red"], ha="left", va="center", zorder=7,
             bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#fca5a5", alpha=0.96),
         )
