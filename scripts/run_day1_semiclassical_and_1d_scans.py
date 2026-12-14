@@ -274,14 +274,14 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
             label=r"DER Case II ($5.55U_p$)")
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(0.0, 315.0)
-    ax.set_xlabel(r"Driving laser time $t / T_0$ ($400\;\mathrm{nm}$, $2.25\!\times\!10^{15}\;\mathrm{W/cm^2}$)")
-    ax.set_ylabel(r"Harmonic photon energy (eV)")
+    ax.set_xlabel(r"Driving laser time $t / T_0$")
+    ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.grid(False)
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
               frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
               labelcolor="white", fontsize=8.7, borderpad=0.28, handlelength=1.5,
               handletextpad=0.38, columnspacing=0.8)
-    ax.set_title(r"\textbf{(a)} Quantum Gabor Map vs.\ Classical 2e DER", pad=46)
+    ax.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
     cbar = fig.colorbar(pcm, ax=ax, pad=0.02, fraction=0.046)
     cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=9.8)
     cbar.ax.tick_params(labelsize=8.8)
@@ -338,7 +338,7 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
                     bbox_to_anchor=(0.5, 1.02), ncol=4, loc="lower center",
                     frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
                     fontsize=8.6, borderpad=0.26, handlelength=1.25, handletextpad=0.3, columnspacing=0.55)
-    ax_b_hdr.set_title(r"\textbf{(b)} 400 nm Intensity Scaling \& Experiment Comparison", pad=46)
+    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (c) Continuous e-e Correlation Dial: vee_scale = 0.0 -> 0.25 -> 0.50 -> 0.75 -> 1.0
@@ -360,12 +360,12 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
     ax.text(cut_dial, 420.0, r"$I_0+5.5U_p$", fontsize=8.6, ha="center", va="top", color=C["red"], bbox=pill, zorder=6)
     ax.set_xlim(140, 315)
     ax.set_ylim(1e-16, 1e3)
-    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) ($2.25\!\times\!10^{15}\;\mathrm{W/cm^2}$)")
+    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.set_ylabel(r"Normalized HHG power $S(\Omega) / S_{\max}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=3, loc="lower center",
               frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
               fontsize=8.6, borderpad=0.26, handlelength=1.25, handletextpad=0.3, columnspacing=0.55)
-    ax.set_title(r"\textbf{(c)} Continuous Correlation Dial $\lambda_{ee} V_{ee}$ ($\lambda_{ee}: 0 \to 1$)", pad=46)
+    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (d) DER Band Yield & Entanglement vs Correlation Strength lambda_ee
@@ -378,8 +378,8 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
 
     l1, = ax.semilogy(lams, der_yield, "o-", color=C["blue"], markersize=6.5, linewidth=1.9,
                       label=r"DER band $[245,280]\;\mathrm{eV}$ yield")
-    ax.set_xlabel(r"Correlation strength $\lambda_{ee}$ ($V_{ee} \to \lambda_{ee} V_{ee}$)")
-    ax.set_ylabel(r"Integrated DER yield ($245\text{--}280\;\mathrm{eV}$)", color=C["blue"])
+    ax.set_xlabel(r"Correlation strength $\lambda_{ee}$")
+    ax.set_ylabel(r"Integrated DER yield", color=C["blue"])
     ax.tick_params(axis="y", labelcolor=C["blue"])
     ax.set_xticks(lams)
     ax.set_ylim(1e-17, 1e-10)
@@ -409,7 +409,7 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
 
     ax.legend([l1, l2, l3], [l1.get_label(), l2.get_label(), l3.get_label()],
               bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(d)} DER Emergence \& Entanglement Growth vs.\ $\lambda_{ee}$", pad=46)
+    ax.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
 
     fig.subplots_adjust(left=0.075, right=0.945, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)

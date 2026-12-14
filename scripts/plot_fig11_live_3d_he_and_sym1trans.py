@@ -292,7 +292,7 @@ def plot_campaign_panel(ax: plt.Axes, camp: dict, title: str, xmax: float,
     ax.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
               frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
               fontsize=8.6, borderpad=0.30, handlelength=1.55, handletextpad=0.4, columnspacing=0.8)
-    ax.set_title(title, pad=46)
+    ax.set_title(title, loc="left", fontsize=12.0, pad=44)
 
 
 def main() -> int:
@@ -359,28 +359,28 @@ def main() -> int:
     if c_090 is not None:
         plot_campaign_panel(
             ax_a, c_090,
-            r"\textbf{(a)} 3D+3D He 4-Way Dissection ($I=9.0\!\times\!10^{14}\;\mathrm{W/cm^2}$)",
+            r"\textbf{(a)}",
             xmax=250.0,
             enh_x=138.0,
             enh_label=r"$\mathbf{1.7\!\times\!10^5\times}$" "\n" r"over $V_{ee}\!=\!0$",
         )
     else:
         ax_a.text(0.5, 0.5, "Awaiting 3D+3D He I=0.90e15 data", ha="center", va="center", transform=ax_a.transAxes)
-        ax_a.set_title(r"\textbf{(a)} 3D+3D He 4-Way Dissection")
+        ax_a.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0)
 
     # Panel (b): Flagship 4-Node 3D+3D He at I=1.50e15 W/cm^2 (Wang et al. window)
     ax_b = fig.add_subplot(gs[0, 1])
     if c_150 is not None:
         plot_campaign_panel(
             ax_b, c_150,
-            r"\textbf{(b)} 4-Node (2,304c) 3D+3D He ($I=1.50\!\times\!10^{15}\;\mathrm{W/cm^2}$)",
+            r"\textbf{(b)}",
             xmax=300.0,
             enh_x=190.0,
             enh_label=r"$\mathbf{8.3\!\times\!10^4\times}$" "\n" r"over $V_{ee}\!=\!0$",
         )
     else:
         ax_b.text(0.5, 0.5, "Awaiting 4N 3D+3D He I=1.50e15 data", ha="center", va="center", transform=ax_b.transAxes)
-        ax_b.set_title(r"\textbf{(b)} 4-Node 3D+3D He in Experimental Window")
+        ax_b.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0)
 
     # Panel (c): Live 1N -> 2N -> 4N (576 -> 2,304 cores) Strong Scaling: Single- vs Two-Transpose
     ax_c = fig.add_subplot(gs[1, 0])
@@ -406,12 +406,12 @@ def main() -> int:
 
     ax_c.set_xticks([576, 1152, 2304])
     ax_c.set_xticklabels([r"\shortstack{576\\(1N)}", r"\shortstack{1,152\\(2N)}", r"\shortstack{2,304\\(4N)}"])
-    ax_c.set_xlabel(r"Compute cores (16 MPI ranks/node $\times$ 36T)")
+    ax_c.set_xlabel(r"Compute cores")
     ax_c.set_ylabel(r"Throughput ($10^9$ grid-element steps / s)")
     ax_c.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
                 frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
                 fontsize=8.6, borderpad=0.28, handlelength=1.5, handletextpad=0.38, columnspacing=0.75)
-    ax_c.set_title(r"\textbf{(c)} 2,304-Core Scaling: Single- vs.\ Two-Transpose", pad=60)
+    ax_c.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=58)
 
     # Panel (d): Stacked Per-Phase Time Breakdown (ms/step)
     ax_d = fig.add_subplot(gs[1, 1])
@@ -451,12 +451,12 @@ def main() -> int:
 
     ax_d.set_xticks(x_pos)
     ax_d.set_xticklabels([b[0] for b in bars])
-    ax_d.set_ylabel(r"Wall time per step (ms, 12.0M elem.)")
+    ax_d.set_ylabel(r"Wall time per step (ms)")
     ax_d.set_ylim(0, max(float(np.max(wall_v)) * 1.20, 10.0) if len(wall_v) else 25.0)
     ax_d.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
                 frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
                 fontsize=8.6, borderpad=0.30, handlelength=1.5, handletextpad=0.38, columnspacing=0.8)
-    ax_d.set_title(r"\textbf{(d)} Phase Profile: Cutting Global Transpose by 50\%", pad=46)
+    ax_d.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
 
     fig.subplots_adjust(left=0.075, right=0.97, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)

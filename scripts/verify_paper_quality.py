@@ -648,14 +648,21 @@ def check_plot_script(root: Path, fig_lbl: str, script_rel: str) -> Tuple[CheckR
             CheckResult(f"{fig_lbl} fonts", False, "FAIL", err),
         )
 
-    # 1. Plotted string forbidden tokens
+    # 1. Plotted string forbidden tokens + title-free / clean-axis-label journal style
     plotted = _collect_plotted_strings(tree)
     label_hits: List[str] = []
+    panel_tag_re = re.compile(r"^\s*(?:\\textbf\{)?\([a-d]\)\}?\s*$")
+    axis_clutter_re = re.compile(r"W/cm|400\s*;?\\?mathrm\{nm\}|cycle|threads|ranks|elem\.|sin\^2", re.IGNORECASE)
     for ln, ctx, txt in plotted:
         for tok_name, pat in PLOT_FORBIDDEN_PATTERNS:
             m = pat.search(txt)
             if m:
                 label_hits.append(f"{script_rel}:L{ln} ({ctx}) [{tok_name}]: {txt!r}")
+        if ctx == "set_title" or ctx.endswith("(title)") or ctx.endswith("(title=)"):
+            if not panel_tag_re.match(txt):
+                label_hits.append(f"{script_rel}:L{ln} ({ctx}) [verbose subplot title]: {txt!r}")
+        if ctx in ("set_xlabel", "set_ylabel") and axis_clutter_re.search(txt):
+            label_hits.append(f"{script_rel}:L{ln} ({ctx}) [parameter clutter in axis label]: {txt!r}")
 
     if not label_hits:
         label_res = CheckResult(

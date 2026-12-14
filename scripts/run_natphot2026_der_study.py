@@ -207,10 +207,10 @@ def generate_fig9(summary: dict) -> None:
 
     ax.set_xlim(5, 330)
     ax.set_ylim(1e-15, 1e3)
-    ax.set_xlabel(r"Photon energy $\hbar\Omega$ (eV) [$400\;\mathrm{nm}$, $2.25\!\times\!10^{15}\;\mathrm{W/cm^2}$]")
+    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.set_ylabel(r"Normalized HHG power $S(\Omega) / S_{\max}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(a)} \textit{Nat.\ Photon.} 2026 DER Cutoffs \& $V_{ee}=0$ Control", pad=46)
+    ax.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
     ax.annotate(
         r"DER plateau" "\n" r"$>10^4\times$ over" "\n" r"$V_{ee}\!=\!0$",
         xy=(250, 2.5e-12), xytext=(326, 3e-6),
@@ -235,9 +235,9 @@ def generate_fig9(summary: dict) -> None:
     ax.text(0.22, CUT_DER55_EV + 6, r"DER cutoff ($I_0+5.5U_p = 264\;\mathrm{eV}$)", color="#ffcccc", fontsize=8.8, va="bottom")
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(0.0, 315.0)
-    ax.set_xlabel(r"Driving laser time $t / T_0$ (8-cycle $\sin^2$ pulse)")
-    ax.set_ylabel(r"Harmonic photon energy (eV)")
-    ax.set_title(r"\textbf{(b)} Time--Frequency Gabor Map (2e He, $V_{ee}=1$)", pad=14)
+    ax.set_xlabel(r"Driving laser time $t / T_0$")
+    ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
+    ax.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0, pad=10)
     ax.grid(False)
     cbar = fig.colorbar(pcm, ax=ax, pad=0.02, fraction=0.046)
     cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=9.8)
@@ -325,7 +325,7 @@ def generate_fig9(summary: dict) -> None:
     ax_c_hdr.legend([l_pek, l_lm, l_dr],
                     [l_pek.get_label(), l_lm.get_label(), l_dr.get_label()],
                     bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax_c_hdr.set_title(r"\textbf{(c)} 3D+3D He Ground-State Convergence ($0.015\%$ Error)", pad=46)
+    ax_c_hdr.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (d) Sparse Chebyshev Dipole Speedup O(N_chan) vs Dense LU O(N_chan^3)
@@ -357,13 +357,13 @@ def generate_fig9(summary: dict) -> None:
         bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#cccccc", alpha=0.96),
     )
 
-    ax.set_xlabel(r"Coupled 3D+3D channels $N_{\mathrm{chan}}$ ($N_r=80$, 12 threads)")
-    ax.set_ylabel(r"Wall time per real-time step (ms)")
+    ax.set_xlabel(r"Coupled 3D+3D channels $N_{\mathrm{chan}}$")
+    ax.set_ylabel(r"Wall time per step (ms)")
     ax.set_xticks(nch)
     ax.set_xticklabels([str(int(x)) for x in nch])
     ax.set_ylim(0.25, max(float(np.max(t_tot_dense)) * 2.2, 420.0))
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(d)} 3D+3D TDSE Speedup: Sparse Chebyshev Dipole", pad=46)
+    ax.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
 
     fig.subplots_adjust(left=0.075, right=0.96, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)

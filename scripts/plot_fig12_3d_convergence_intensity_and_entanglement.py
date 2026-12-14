@@ -309,10 +309,10 @@ def main() -> int:
         fontsize=8.8, color=C["blue"], ha="right", va="top", zorder=7,
         bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#93c5fd", alpha=0.96),
     )
-    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV) ($9.0\!\times\!10^{14}\;\mathrm{W/cm^2}$)")
+    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.set_ylabel(r"3D HHG power $S(\Omega)/S_{\max}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(a)} 3D+3D Partial-Wave \& Grid Convergence", pad=46)
+    ax.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (b) Full 3D+3D 3-Intensity DER Scaling (clean side-by-side: spectra + cutoff fit)
@@ -380,7 +380,7 @@ def main() -> int:
                     bbox_to_anchor=(0.5, 1.02), ncol=4, loc="lower center",
                     frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
                     fontsize=8.6, borderpad=0.26, handlelength=1.25, handletextpad=0.3, columnspacing=0.55)
-    ax_b_hdr.set_title(r"\textbf{(b)} 3D+3D Intensity Scaling \& Experiment Comparison", pad=46)
+    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (c) Live Sub-Cycle 3D+3D Entanglement S_vN(t) & Double Continuum P_II(t)
@@ -431,7 +431,7 @@ def main() -> int:
     ax.set_ylim(-0.005, max(0.245, ax.get_ylim()[1] * 1.12))
     ax2.set_ylim(1e-8, 2e-2)
     ax2.grid(False)
-    ax.set_xlabel(r"Driving laser time $t / T_0$ ($400\;\mathrm{nm}$, 8-cycle $\sin^2$)")
+    ax.set_xlabel(r"Driving laser time $t / T_0$")
     ax.set_ylabel(r"3D entanglement $S_{\mathrm{vN}}(t)$", color=C["blue"])
     ax2.set_ylabel(r"Double-continuum $P_{\mathrm{II}}(t)$", color=C["purple"])
     ax.tick_params(axis="y", labelcolor=C["blue"])
@@ -440,7 +440,7 @@ def main() -> int:
               loc="lower center", frameon=True, framealpha=0.98, facecolor="#fafafa",
               edgecolor="#d4d4d4", fontsize=8.6, borderpad=0.26, handlelength=1.25,
               handletextpad=0.32, columnspacing=0.55)
-    ax.set_title(r"\textbf{(c)} Real-Time 3D+3D Entanglement $S_{\mathrm{vN}}(t)$ \& $P_{\mathrm{II}}(t)$", pad=46)
+    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
 
     # ------------------------------------------------------------------
     # (d) Live 2,304-Core 3D+3D Helium Gabor Map vs Classical 2e DER Trajectories
@@ -461,13 +461,13 @@ def main() -> int:
     ax.grid(False)
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(5.0, max_ev)
-    ax.set_xlabel(rf"Driving laser time $t / T_0$ (3D+3D He, ${I_lbl}\;\mathrm{{W/cm^2}}$)")
+    ax.set_xlabel(r"Driving laser time $t / T_0$")
     ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
               frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
               labelcolor="white", fontsize=8.7, borderpad=0.28, handlelength=1.5,
               handletextpad=0.38, columnspacing=0.8)
-    ax.set_title(r"\textbf{(d)} 3D+3D Quantum Gabor Map vs.\ Classical DER", pad=46)
+    ax.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
     cbar = fig.colorbar(im, ax=ax, pad=0.02, fraction=0.046)
     cbar.set_label(r"$\log_{10} S_{\mathrm{3D}}(t,\Omega)$", fontsize=9.8)
     cbar.ax.tick_params(labelsize=8.8)
