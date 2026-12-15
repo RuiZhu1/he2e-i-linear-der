@@ -61,12 +61,12 @@ def setup_style() -> None:
         "font.serif": ["Computer Modern Roman", "DejaVu Serif"],
         "text.usetex": True,
         "text.latex.preamble": r"\usepackage{amsmath}\usepackage{amssymb}",
-        "axes.labelsize": 12.0,
-        "axes.titlesize": 14.0,
-        "xtick.labelsize": 10.5,
-        "ytick.labelsize": 10.5,
-        "legend.fontsize": 9.6,
-        "axes.linewidth": 0.95,
+        "axes.labelsize": 13.0,
+        "axes.titlesize": 15.0,
+        "xtick.labelsize": 11.5,
+        "ytick.labelsize": 11.5,
+        "legend.fontsize": 10.2,
+        "axes.linewidth": 1.0,
         "xtick.direction": "in",
         "ytick.direction": "in",
         "xtick.top": True,
@@ -263,16 +263,16 @@ def plot_campaign_panel(ax: plt.Axes, camp: dict, title: str, xmax: float,
 
     ax.set_xlim(5.0, xmax)
     ax.set_ylim(1e-18, 1e3)
-    ax.text(camp["cut_he_eV"] - 3.0, 420.0, r"He", fontsize=9.8, ha="right", va="top", color=C["black"], zorder=6)
-    ax.text(camp["cut_hep_eV"] + 3.0, 420.0, r"$\mathrm{He}^+$", fontsize=9.8, ha="left", va="top", color=C["amber"], zorder=6)
-    ax.text(camp["cut_der55_eV"] + 3.0, 420.0, r"$I_0+5.5U_p$", fontsize=9.8, ha="left", va="top", color=C["red"], zorder=6)
+    ax.text(camp["cut_he_eV"] - 3.0, 220.0, r"He", fontsize=10.5, ha="right", va="top", color=C["black"], zorder=6)
+    ax.text(camp["cut_hep_eV"] + 3.0, 220.0, r"$\mathrm{He}^+$", fontsize=10.5, ha="left", va="top", color=C["amber"], zorder=6)
+    ax.text(camp["cut_der55_eV"] + 3.0, 220.0, r"$I_0+5.5U_p$", fontsize=10.5, ha="left", va="top", color=C["red"], zorder=6)
 
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.set_ylabel(r"3D HHG $S(\Omega) / S_{\max}^{\mathrm{Full}}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
               frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-              fontsize=9.6, borderpad=0.26, handlelength=1.40, handletextpad=0.35, columnspacing=0.65)
-    ax.set_title(title, loc="left", fontsize=14.0, pad=50)
+              fontsize=10.2, borderpad=0.25, handlelength=1.30, handletextpad=0.32, columnspacing=0.58)
+    ax.set_title(title, loc="left", fontsize=15.0, pad=54)
 
 
 def main() -> int:
@@ -331,8 +331,8 @@ def main() -> int:
         print("No clean 3D+3D He CSVs found yet; re-run with --scaling-only or after pulling 2480699/2480700.")
         return 0
 
-    fig = plt.figure(figsize=(10.4, 8.6))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.68, wspace=0.34)
+    fig = plt.figure(figsize=(10.0, 8.15))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.68, wspace=0.38)
 
     # Panel (a): Clean 3D+3D He 4-way at I=0.90e15 W/cm^2
     ax_a = fig.add_subplot(gs[0, 0])
@@ -340,7 +340,7 @@ def main() -> int:
         plot_campaign_panel(ax_a, c_090, r"\textbf{(a)}", xmax=250.0, enh_x=138.0, enh_label="")
     else:
         ax_a.text(0.5, 0.5, "Awaiting 3D+3D He I=0.90e15 data", ha="center", va="center", transform=ax_a.transAxes)
-        ax_a.set_title(r"\textbf{(a)}", loc="left", fontsize=14.0, pad=50)
+        ax_a.set_title(r"\textbf{(a)}", loc="left", fontsize=15.0, pad=54)
 
     # Panel (b): Flagship 4-Node 3D+3D He at I=1.50e15 W/cm^2
     ax_b = fig.add_subplot(gs[0, 1])
@@ -348,7 +348,7 @@ def main() -> int:
         plot_campaign_panel(ax_b, c_150, r"\textbf{(b)}", xmax=300.0, enh_x=190.0, enh_label="")
     else:
         ax_b.text(0.5, 0.5, "Awaiting 4N 3D+3D He I=1.50e15 data", ha="center", va="center", transform=ax_b.transAxes)
-        ax_b.set_title(r"\textbf{(b)}", loc="left", fontsize=14.0, pad=50)
+        ax_b.set_title(r"\textbf{(b)}", loc="left", fontsize=15.0, pad=54)
 
     # Panel (c): Live 1N -> 2N -> 4N (576 -> 2,304 cores) Strong Scaling: Single- vs Two-Transpose
     ax_c = fig.add_subplot(gs[1, 0])
@@ -364,13 +364,13 @@ def main() -> int:
         xs = np.array([nn * 576 for nn in sorted(dmap.keys())], dtype=float)
         ys = np.array([(dmap[nn]["total_unknowns"] * dmap[nn]["real_steps"]) / (dmap[nn]["real_wall_ms"] * 1e6)
                        for nn in sorted(dmap.keys())], dtype=float)
-        ax_c.plot(xs, ys, marker=mk, ls=ls, color=col, lw=2.0, markersize=6.4, label=lbl)
+        ax_c.plot(xs, ys, marker=mk, ls=ls, color=col, lw=2.1, markersize=6.6, label=lbl)
 
     if 1 in scaling["nr480_52ch_2trans"]:
         d1 = scaling["nr480_52ch_2trans"][1]
         y1 = (d1["total_unknowns"] * d1["real_steps"]) / (d1["real_wall_ms"] * 1e6)
         xg = np.array([576.0, 1152.0, 2304.0])
-        ax_c.plot(xg, y1 * (xg / 576.0), ":", color=C["grey"], lw=1.45, label=r"Ideal (1N)")
+        ax_c.plot(xg, y1 * (xg / 576.0), ":", color=C["grey"], lw=1.55, label=r"Ideal (1N)")
 
     ax_c.set_xticks([576, 1152, 2304])
     ax_c.set_xticklabels([r"\shortstack{576\\(1N)}", r"\shortstack{1,152\\(2N)}", r"\shortstack{2,304\\(4N)}"])
@@ -378,8 +378,8 @@ def main() -> int:
     ax_c.set_ylabel(r"Throughput ($10^9$ grid-element steps / s)")
     ax_c.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=3,
                 frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-                fontsize=9.6, borderpad=0.26, handlelength=1.15, handletextpad=0.28, columnspacing=0.48)
-    ax_c.set_title(r"\textbf{(c)}", loc="left", fontsize=14.0, pad=50)
+                fontsize=10.0, borderpad=0.24, handlelength=1.10, handletextpad=0.25, columnspacing=0.45)
+    ax_c.set_title(r"\textbf{(c)}", loc="left", fontsize=15.0, pad=54)
 
     # Panel (d): Stacked Per-Phase Time Breakdown (ms/step)
     ax_d = fig.add_subplot(gs[1, 1])
@@ -406,7 +406,7 @@ def main() -> int:
     ax_d.bar(x_pos, dip_v, w_bar, bottom=tr_v + vee_v, color=C["green"], alpha=0.90, label=r"Sparse dipole")
     ax_d.bar(x_pos, rad_v, w_bar, bottom=tr_v + vee_v + dip_v, color=C["amber"], alpha=0.90, label=r"Radial Numerov")
     for i, tval in enumerate(wall_v):
-        ax_d.text(i, tval + 0.40, rf"{tval:.2f}", ha="center", va="bottom", fontsize=10.2)
+        ax_d.text(i, tval + 0.40, rf"{tval:.2f}", ha="center", va="bottom", fontsize=11.0)
 
     ax_d.set_xticks(x_pos)
     ax_d.set_xticklabels([b[0] for b in bars])
@@ -414,10 +414,10 @@ def main() -> int:
     ax_d.set_ylim(0, max(float(np.max(wall_v)) * 1.18, 10.0) if len(wall_v) else 25.0)
     ax_d.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
                 frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-                fontsize=9.6, borderpad=0.26, handlelength=1.35, handletextpad=0.32, columnspacing=0.60)
-    ax_d.set_title(r"\textbf{(d)}", loc="left", fontsize=14.0, pad=50)
+                fontsize=10.2, borderpad=0.25, handlelength=1.30, handletextpad=0.30, columnspacing=0.55)
+    ax_d.set_title(r"\textbf{(d)}", loc="left", fontsize=15.0, pad=54)
 
-    fig.subplots_adjust(left=0.08, right=0.97, top=0.88, bottom=0.075)
+    fig.subplots_adjust(left=0.085, right=0.97, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_p = FIGS / "fig11_live_3d_he_der_and_2304c_scaling.pdf"
     png_p = FIGS / "fig11_live_3d_he_der_and_2304c_scaling.png"

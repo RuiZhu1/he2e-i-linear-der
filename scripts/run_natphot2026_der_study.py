@@ -138,13 +138,13 @@ def setup_style() -> None:
         "font.family": "serif",
         "font.serif": ["Computer Modern Roman"],
         "text.latex.preamble": r"\usepackage{amsmath,amssymb}",
-        "axes.labelsize": 12.0,
-        "axes.titlesize": 14.0,
-        "xtick.labelsize": 10.5,
-        "ytick.labelsize": 10.5,
-        "legend.fontsize": 9.6,
-        "lines.linewidth": 1.8,
-        "axes.linewidth": 0.95,
+        "axes.labelsize": 13.0,
+        "axes.titlesize": 15.0,
+        "xtick.labelsize": 11.5,
+        "ytick.labelsize": 11.5,
+        "legend.fontsize": 10.2,
+        "lines.linewidth": 1.9,
+        "axes.linewidth": 1.0,
         "xtick.direction": "in",
         "ytick.direction": "in",
         "xtick.top": True,
@@ -177,12 +177,12 @@ def generate_fig9(summary: dict) -> None:
 
     t_cyc, e_axis, S_tf = gabor_spectrogram_ev(tr_full["t"], tr_full["acc"], OMEGA_400, e_max_ev=315.0)
 
-    fig = plt.figure(figsize=(10.4, 8.6))
-    outer = gridspec.GridSpec(2, 2, figure=fig, wspace=0.40, hspace=0.68)
+    fig = plt.figure(figsize=(10.0, 8.15))
+    outer = gridspec.GridSpec(2, 2, figure=fig, wspace=0.44, hspace=0.68)
 
     leg_kw = dict(loc="lower center", frameon=True, framealpha=0.98,
-                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=9.6,
-                  borderpad=0.26, handlelength=1.40, handletextpad=0.35, columnspacing=0.65)
+                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=10.2,
+                  borderpad=0.25, handlelength=1.30, handletextpad=0.32, columnspacing=0.58)
 
     # ------------------------------------------------------------------
     # (a) Sparse Chebyshev Dipole Speedup O(N_chan) vs Dense LU O(N_chan^3)
@@ -195,13 +195,13 @@ def generate_fig9(summary: dict) -> None:
     t_tot_dense = np.array([b["dense_total_ms_per_step"] for b in bench], dtype=float)
     t_tot_sparse = np.array([b["sparse_total_ms_per_step"] for b in bench], dtype=float)
 
-    ax.loglog(nch, t_dense, "s-", color=C["orange"], markersize=6.4, linewidth=2.0,
+    ax.loglog(nch, t_dense, "s-", color=C["orange"], markersize=6.6, linewidth=2.1,
               label=r"Dense LU $\mathcal{O}(N_{\mathrm{chan}}^3)$")
-    ax.loglog(nch, t_sparse, "o-", color=C["blue"], markersize=6.4, linewidth=2.1,
+    ax.loglog(nch, t_sparse, "o-", color=C["blue"], markersize=6.6, linewidth=2.2,
               label=r"Sparse Cheb.\ $\mathcal{O}(N_{\mathrm{chan}})$")
-    ax.loglog(nch, t_tot_dense, "s--", color=C["orange"], alpha=0.60, markersize=4.8, linewidth=1.35,
+    ax.loglog(nch, t_tot_dense, "s--", color=C["orange"], alpha=0.60, markersize=5.0, linewidth=1.45,
               label=r"Total (dense)")
-    ax.loglog(nch, t_tot_sparse, "o--", color=C["green"], alpha=0.90, markersize=5.0, linewidth=1.55,
+    ax.loglog(nch, t_tot_sparse, "o--", color=C["green"], alpha=0.90, markersize=5.2, linewidth=1.65,
               label=r"Total (sparse)")
 
     ax.set_xlabel(r"Coupled 3D+3D channels $N_{\mathrm{chan}}$")
@@ -210,12 +210,12 @@ def generate_fig9(summary: dict) -> None:
     ax.set_xticklabels([str(int(x)) for x in nch])
     ax.set_ylim(0.35, max(float(np.max(t_tot_dense)) * 2.1, 420.0))
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(a)}", loc="left", fontsize=14.0, pad=50)
+    ax.set_title(r"\textbf{(a)}", loc="left", fontsize=15.0, pad=54)
 
     # ------------------------------------------------------------------
     # (b) 3D+3D He Ground-State Convergence vs Exact Pekeris (E0 + Delta E in meV)
     # ------------------------------------------------------------------
-    sub_b = outer[0, 1].subgridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.34)
+    sub_b = outer[0, 1].subgridspec(1, 2, width_ratios=[1.15, 1.0], wspace=0.40)
     ax = fig.add_subplot(sub_b[0, 0])
     ax_dr = fig.add_subplot(sub_b[0, 1])
     gs_dr = summary["he3d_gs_dr_sweep"]
@@ -226,33 +226,34 @@ def generate_fig9(summary: dict) -> None:
     lms = np.array([x["lmax"] for x in gs_lm])
     es_lm = np.array([x["energy"] for x in gs_lm])
 
-    l_pek, = ax.plot([lms[0], lms[-1]], [PEKERIS_HE_AU, PEKERIS_HE_AU], "--", color=C["red"], linewidth=1.6,
+    l_pek, = ax.plot([lms[0], lms[-1]], [PEKERIS_HE_AU, PEKERIS_HE_AU], "--", color=C["red"], linewidth=1.7,
                      label=r"Pekeris ($-2.90372\;\mathrm{a.u.}$)")
-    l_lm, = ax.plot(lms, es_lm, "o-", color=C["blue"], markersize=6.2, linewidth=2.0,
+    l_lm, = ax.plot(lms, es_lm, "o-", color=C["blue"], markersize=6.4, linewidth=2.1,
                     label=r"vs.\ $\ell_{\max}$ ($\Delta r\!=\!0.10$)")
-    ax.set_xlabel(r"Angular cutoff $\ell_{\max}$")
+    ax.set_xlabel(r"Angular cutoff $\ell_{\max}$", fontsize=11.8)
     ax.set_ylabel(r"Ground-state $E_0$ (a.u.)")
     ax.set_xticks(lms)
     ax.set_ylim(-2.9075, -2.8725)
     ax.set_yticks([-2.905, -2.895, -2.885, -2.875])
+    ax.tick_params(labelsize=10.8)
 
-    ax_dr.axhline(PEKERIS_HE_AU, color=C["red"], linestyle="--", linewidth=1.55)
-    l_dr, = ax_dr.plot(drs, es_dr, "s-", color=C["green"], markersize=5.6, linewidth=1.9,
+    ax_dr.axhline(PEKERIS_HE_AU, color=C["red"], linestyle="--", linewidth=1.65)
+    l_dr, = ax_dr.plot(drs, es_dr, "s-", color=C["green"], markersize=5.8, linewidth=2.0,
                        label=r"vs.\ $\Delta r$ ($\ell_{\max}\!=\!3$)")
     ax_dr.invert_xaxis()
-    ax_dr.set_xlabel(r"Grid spacing $\Delta r$ (a.u.)")
+    ax_dr.set_xlabel(r"Grid spacing $\Delta r$ (a.u.)", fontsize=11.8)
     ax_dr.set_ylim(-2.9165, -2.9005)
     ax_dr.set_yticks([-2.915, -2.910, -2.905])
     ax_dr.set_xticks([0.20, 0.15, 0.10])
-    ax_dr.tick_params(labelsize=10.0, right=False)
+    ax_dr.tick_params(labelsize=10.8, right=False)
 
     ax_dr_mev = ax_dr.twinx()
     e_lo, e_hi = ax_dr.get_ylim()
     ax_dr_mev.set_ylim((e_lo - PEKERIS_HE_AU) * EV_PER_AU * 1e3,
                        (e_hi - PEKERIS_HE_AU) * EV_PER_AU * 1e3)
     ax_dr_mev.set_yticks([-300, -150, 0])
-    ax_dr_mev.set_ylabel(r"$\Delta E$ (meV)", color=C["red"], fontsize=11.5, labelpad=3.0)
-    ax_dr_mev.tick_params(axis="y", colors=C["red"], labelsize=10.0)
+    ax_dr_mev.set_ylabel(r"$\Delta E$ (meV)", color=C["red"], fontsize=12.5, labelpad=3.0)
+    ax_dr_mev.tick_params(axis="y", colors=C["red"], labelsize=10.8)
     ax_dr_mev.grid(False)
 
     ax_b_hdr = fig.add_subplot(outer[0, 1], frameon=False)
@@ -261,36 +262,36 @@ def generate_fig9(summary: dict) -> None:
     ax_b_hdr.legend([l_pek, l_lm, l_dr],
                     [l_pek.get_label(), l_lm.get_label(), l_dr.get_label()],
                     bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=14.0, pad=50)
+    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=15.0, pad=54)
 
     # ------------------------------------------------------------------
     # (c) 1D+1D Soft-Core He HHG Spectrum + V_ee=0 Control
     # ------------------------------------------------------------------
     ax = fig.add_subplot(outer[1, 0])
     m_p = (ev_full >= 5.0) & (ev_full <= 330.0)
-    ax.semilogy(ev_full[m_p], pf_n[m_p], color=C["blue"], linewidth=1.65, zorder=4,
+    ax.semilogy(ev_full[m_p], pf_n[m_p], color=C["blue"], linewidth=1.75, zorder=4,
                 label=r"Full 2e He ($V_{ee}=1$)")
-    ax.semilogy(ev_nv[m_p], pnv_n[m_p], color=C["orange"], linewidth=1.45, alpha=0.92, zorder=3,
+    ax.semilogy(ev_nv[m_p], pnv_n[m_p], color=C["orange"], linewidth=1.55, alpha=0.92, zorder=3,
                 label=r"Uncorrelated ($V_{ee}=0$)")
-    ax.semilogy(ev_sae[m_p], psae_n[m_p], color=C["gray"], linestyle="--", linewidth=1.35, alpha=0.90, zorder=2,
+    ax.semilogy(ev_sae[m_p], psae_n[m_p], color=C["gray"], linestyle="--", linewidth=1.45, alpha=0.90, zorder=2,
                 label=r"1e SAE ($I_{p,1}=24.6\;\mathrm{eV}$)")
 
-    ax.axvline(CUT_HE_EV, color=C["black"], linestyle=":", linewidth=1.2, ymax=0.78, zorder=5)
-    ax.axvline(CUT_HEP_EV, color=C["amber"], linestyle="-.", linewidth=1.2, ymax=0.78, zorder=5)
-    ax.axvline(CUT_DER47_EV, color=C["purple"], linestyle="--", linewidth=1.1, ymax=0.78, zorder=5)
-    ax.axvline(CUT_DER55_EV, color=C["red"], linestyle="--", linewidth=1.3, ymax=0.78, zorder=5)
+    ax.axvline(CUT_HE_EV, color=C["black"], linestyle=":", linewidth=1.25, ymax=0.78, zorder=5)
+    ax.axvline(CUT_HEP_EV, color=C["amber"], linestyle="-.", linewidth=1.25, ymax=0.78, zorder=5)
+    ax.axvline(CUT_DER47_EV, color=C["purple"], linestyle="--", linewidth=1.15, ymax=0.78, zorder=5)
+    ax.axvline(CUT_DER55_EV, color=C["red"], linestyle="--", linewidth=1.35, ymax=0.78, zorder=5)
 
-    ax.text(CUT_HE_EV - 4, 420.0, r"He", color=C["black"], ha="right", va="top", fontsize=9.8, zorder=6)
-    ax.text(CUT_HEP_EV + 4, 420.0, r"$\mathrm{He}^+$", color=C["amber"], ha="left", va="top", fontsize=9.8, zorder=6)
-    ax.text(CUT_DER47_EV - 4, 420.0, r"$4.7U_p$", color=C["purple"], ha="right", va="top", fontsize=9.8, zorder=6)
-    ax.text(CUT_DER55_EV + 4, 420.0, r"$5.5U_p$", color=C["red"], ha="left", va="top", fontsize=9.8, zorder=6)
+    ax.text(CUT_HE_EV - 4, 420.0, r"He", color=C["black"], ha="right", va="top", fontsize=10.5, zorder=6)
+    ax.text(CUT_HEP_EV + 4, 420.0, r"$\mathrm{He}^+$", color=C["amber"], ha="left", va="top", fontsize=10.5, zorder=6)
+    ax.text(CUT_DER47_EV - 4, 420.0, r"$4.7U_p$", color=C["purple"], ha="right", va="top", fontsize=10.5, zorder=6)
+    ax.text(CUT_DER55_EV + 4, 420.0, r"$5.5U_p$", color=C["red"], ha="left", va="top", fontsize=10.5, zorder=6)
 
     ax.set_xlim(5, 330)
     ax.set_ylim(1e-15, 1e3)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.set_ylabel(r"Normalized HHG $S(\Omega) / S_{\max}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=14.0, pad=50)
+    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=15.0, pad=54)
 
     # ------------------------------------------------------------------
     # (d) 1D+1D Time-Frequency Gabor Spectrogram
@@ -302,11 +303,11 @@ def generate_fig9(summary: dict) -> None:
         t_cyc, e_axis, np.log10(S_tf),
         shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True,
     )
-    l_he = ax.axhline(CUT_HE_EV, color=C["cyan"], linestyle=":", linewidth=1.6,
+    l_he = ax.axhline(CUT_HE_EV, color=C["cyan"], linestyle=":", linewidth=1.7,
                       label=r"He SER ($131\;\mathrm{eV}$)")
-    l_hep = ax.axhline(CUT_HEP_EV, color=C["amber"], linestyle="-.", linewidth=1.6,
+    l_hep = ax.axhline(CUT_HEP_EV, color=C["amber"], linestyle="-.", linewidth=1.7,
                        label=r"$\mathrm{He}^+$ ($161\;\mathrm{eV}$)")
-    l_der = ax.axhline(CUT_DER55_EV, color=C["red"], linestyle="--", linewidth=1.8,
+    l_der = ax.axhline(CUT_DER55_EV, color=C["red"], linestyle="--", linewidth=1.9,
                        label=r"DER ($I_0+5.5U_p = 264\;\mathrm{eV}$)")
     ax.set_xlim(0.0, 8.0)
     ax.set_ylim(0.0, 315.0)
@@ -314,8 +315,8 @@ def generate_fig9(summary: dict) -> None:
     ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
     ax.grid(False)
     cbar = fig.colorbar(pcm, cax=cax)
-    cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=11.5)
-    cbar.ax.tick_params(labelsize=10.0)
+    cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=12.5)
+    cbar.ax.tick_params(labelsize=11.0)
 
     ax_d_hdr = fig.add_subplot(outer[1, 1], frameon=False)
     ax_d_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
@@ -324,9 +325,9 @@ def generate_fig9(summary: dict) -> None:
         [l_he, l_hep, l_der], [l_he.get_label(), l_hep.get_label(), l_der.get_label()],
         bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw,
     )
-    ax_d_hdr.set_title(r"\textbf{(d)}", loc="left", fontsize=14.0, pad=50)
+    ax_d_hdr.set_title(r"\textbf{(d)}", loc="left", fontsize=15.0, pad=54)
 
-    fig.subplots_adjust(left=0.08, right=0.955, top=0.88, bottom=0.075)
+    fig.subplots_adjust(left=0.085, right=0.955, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_path = FIGS / "fig9_natphot2026_der_replication_and_vee_switch.pdf"
     png_path = FIGS / "fig9_natphot2026_der_replication_and_vee_switch.png"
