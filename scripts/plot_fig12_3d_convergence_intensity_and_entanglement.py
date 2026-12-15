@@ -52,13 +52,15 @@ I0_EV = IP1_EV + IP2_EV
 
 C = {
     "blue": "#0072B2",
-    "red": "#D55E00",
+    "orange": "#D55E00",
     "green": "#009E73",
-    "purple": "#CC79A7",
-    "orange": "#E69F00",
-    "cyan": "#56B4E9",
-    "black": "#222222",
-    "grey": "#666666",
+    "purple": "#7E3AF2",
+    "red": "#CC3311",
+    "cyan": "#00B4D8",
+    "amber": "#E69F00",
+    "magenta": "#D946EF",
+    "black": "#1A1A1A",
+    "grey": "#4D4D4D",
 }
 
 
@@ -68,12 +70,12 @@ def setup_style() -> None:
         "font.serif": ["Computer Modern Roman", "DejaVu Serif"],
         "text.usetex": True,
         "text.latex.preamble": r"\usepackage{amsmath}\usepackage{amssymb}",
-        "axes.labelsize": 10.5,
-        "axes.titlesize": 11.5,
-        "xtick.labelsize": 9.5,
-        "ytick.labelsize": 9.5,
-        "legend.fontsize": 8.8,
-        "axes.linewidth": 0.9,
+        "axes.labelsize": 13.0,
+        "axes.titlesize": 15.0,
+        "xtick.labelsize": 11.5,
+        "ytick.labelsize": 11.5,
+        "legend.fontsize": 10.2,
+        "axes.linewidth": 1.0,
         "xtick.direction": "in",
         "ytick.direction": "in",
         "xtick.top": True,
@@ -275,53 +277,21 @@ def main() -> int:
         print("Awaiting Jobs 2481084/2481085; run with --allow-partial to preview.")
         return 0
 
-    fig = plt.figure(figsize=(10.8, 8.3))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.62, wspace=0.39)
+    fig = plt.figure(figsize=(10.0, 8.15))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.68, wspace=0.44)
 
     leg_kw = dict(loc="lower center", frameon=True, framealpha=0.98,
-                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=8.6,
-                  borderpad=0.28, handlelength=1.45, handletextpad=0.38, columnspacing=0.75)
+                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=10.2,
+                  borderpad=0.25, handlelength=1.30, handletextpad=0.30, columnspacing=0.52)
 
     # ------------------------------------------------------------------
-    # (a) 3D+3D Convergence Audit (52ch vs 88ch vs dr=0.128/dt=0.008)
+    # (a) Full 3D+3D 3-Intensity DER Scaling (spectra + experimental cutoff fit)
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(gs[0, 0])
-    for r, col, lw, ls, lbl in [
-        (r090_52, C["blue"], 1.55, "-", r"52ch ($l_{\max}\!=\!4, L_{\max}\!=\!6$)"),
-        (r090_88, C["red"], 1.45, "--", r"88ch ($l_{\max}\!=\!5, L_{\max}\!=\!8$)"),
-        (r090_dr, C["green"], 1.4, "-.", r"52ch fine ($\Delta r\!=\!0.128, \Delta t\!=\!0.008$)"),
-    ]:
-        if r is None:
-            continue
-        m = (r["ev"] >= 5.0) & (r["ev"] <= 235.0)
-        ax.semilogy(r["ev"][m], r["pn"][m], color=col, lw=0.6, alpha=0.25)
-        ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=lw, ls=ls, alpha=0.95, label=lbl)
-    ax.axvline(67.1, color=C["black"], ls=":", lw=1.05, ymax=0.81)
-    ax.axvline(153.2, color=C["purple"], ls="--", lw=1.15, ymax=0.81)
-    ax.set_xlim(5, 235)
-    ax.set_ylim(1e-17, 1e3)
-    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.92)
-    ax.text(67.1, 420.0, r"He SER", fontsize=8.6, ha="center", va="top", color=C["black"], bbox=pill, zorder=6)
-    ax.text(153.2, 420.0, r"$I_0+5.5U_p$", fontsize=8.6, ha="center", va="top", color=C["purple"], bbox=pill, zorder=6)
-    ax.text(
-        228.0, 2.0e-2,
-        r"\textbf{Cutoff drift} $\mathbf{<0.25\%}$" "\n" r"($160.0\text{--}160.4\;\mathrm{eV}$)",
-        fontsize=8.8, color=C["blue"], ha="right", va="top", zorder=7,
-        bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#93c5fd", alpha=0.96),
-    )
-    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    ax.set_ylabel(r"3D HHG power $S(\Omega)/S_{\max}$")
-    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
+    sub_a = gs[0, 0].subgridspec(1, 2, width_ratios=[1.48, 1.0], wspace=0.42)
+    ax = fig.add_subplot(sub_a[0, 0])
+    ax_cut = fig.add_subplot(sub_a[0, 1])
 
-    # ------------------------------------------------------------------
-    # (b) Full 3D+3D 3-Intensity DER Scaling (clean side-by-side: spectra + cutoff fit)
-    # ------------------------------------------------------------------
-    sub_b = gs[0, 1].subgridspec(1, 2, width_ratios=[1.50, 1.0], wspace=0.34)
-    ax = fig.add_subplot(sub_b[0, 0])
-    ax_cut = fig.add_subplot(sub_b[0, 1])
-
-    b_handles = []
+    a_handles = []
     for r, col, I15, cut55, ls in [
         (r090_52, C["green"], 0.90, 153.2, "-"),
         (r150_52, C["blue"], 1.50, 202.9, "-"),
@@ -331,101 +301,106 @@ def main() -> int:
         if r is None:
             continue
         m = (r["ev"] >= 5.0) & (r["ev"] <= 335.0)
-        lbl = (rf"$1.50$ (88ch)" if r is r150_88
-               else rf"${I15:.2f}\!\times\!10^{{15}}$")
-        l_s, = ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=1.5 if r is not r150_88 else 1.25, ls=ls, label=lbl)
-        b_handles.append(l_s)
+        lbl = r"$1.50$ (88ch)" if r is r150_88 else rf"${I15:.2f}$"
+        l_s, = ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=1.9 if r is not r150_88 else 1.55, ls=ls, label=lbl)
+        a_handles.append(l_s)
         if r is not r150_88:
-            ax.axvline(cut55, color=col, ls="--", lw=1.0, alpha=0.85, ymax=0.81)
+            ax.axvline(cut55, color=col, ls="--", lw=1.2, alpha=0.85, ymax=0.80)
 
-    ax.text(153.2, 420.0, r"153", fontsize=8.5, ha="center", va="top", color=C["green"], bbox=pill, zorder=6)
-    ax.text(202.9, 420.0, r"203", fontsize=8.5, ha="center", va="top", color=C["blue"], bbox=pill, zorder=6)
-    ax.text(248.0, 420.0, r"243\;eV", fontsize=8.5, ha="left", va="top", color=C["red"], bbox=pill, zorder=6)
+    ax.text(153.2, 420.0, r"153", fontsize=9.8, ha="center", va="top", color=C["green"], zorder=6)
+    ax.text(202.9, 420.0, r"203", fontsize=9.8, ha="center", va="top", color=C["blue"], zorder=6)
+    ax.text(252.0, 420.0, r"243", fontsize=9.8, ha="left", va="top", color=C["red"], zorder=6)
     ax.set_xlim(5, 335)
     ax.set_ylim(1e-16, 1e3)
-    ax.set_xlabel(r"Photon energy $\hbar\Omega$ (eV)")
-    ax.set_ylabel(r"Normalized 3D HHG $S(\Omega)/S_{\max}$")
+    ax.set_xlabel(r"Photon energy $\hbar\Omega$ (eV)", fontsize=11.6)
+    ax.set_ylabel(r"3D HHG $S(\Omega)/S_{\max}$")
+    ax.tick_params(labelsize=10.8)
 
     sg = np.linspace(62, 150, 50)
     ug = (sg - IP1_EV) / 3.17
-    l_c47, = ax_cut.plot(sg, I0_EV + 4.70 * ug, "--", color=C["purple"], lw=1.15, label=r"$4.7U_p$")
-    l_c55, = ax_cut.plot(sg, I0_EV + 5.55 * ug, "-", color=C["red"], lw=1.25, label=r"$5.5U_p$")
-    l_exp = ax_cut.errorbar([110, 120, 140], [230, 250, 280], yerr=6.2, fmt="^", color=C["black"], ms=4.8, lw=0.95, label=r"Exp.\ (2026)")
+    l_c47, = ax_cut.plot(sg, I0_EV + 4.70 * ug, "--", color=C["purple"], lw=1.45, label=r"$4.7U_p$")
+    l_c55, = ax_cut.plot(sg, I0_EV + 5.55 * ug, "-", color=C["red"], lw=1.65, label=r"$5.5U_p$")
+    l_exp = ax_cut.errorbar([110, 120, 140], [230, 250, 280], yerr=6.2, fmt="^", color=C["black"], ms=5.8, lw=1.15, label=r"Exp.")
     l_td, = ax_cut.plot([x["cut_he_eV"] for x in audit["intensity_3d"]],
                         [x["measured_der_knee_eV"] for x in audit["intensity_3d"]],
-                        "o", color=C["blue"], ms=5.8, label=r"3D+3D TDSE")
-    b_handles.extend([l_c47, l_c55, l_td, l_exp])
-
-    if len(audit["intensity_3d"]) >= 3:
-        top_pt = audit["intensity_3d"][-1]
-        ax_cut.annotate(
-            r"$\mathbf{270\;\mathrm{eV}}$",
-            xy=(top_pt["cut_he_eV"], top_pt["measured_der_knee_eV"]),
-            xytext=(66.0, 286.0),
-            fontsize=8.8, color=C["blue"], ha="left", va="center",
-            arrowprops=dict(arrowstyle="->", color=C["blue"], lw=1.1, shrinkB=4),
-            bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="#93c5fd", alpha=0.95),
-        )
+                        "o", color=C["blue"], ms=6.5, label=r"3D+3D")
+    a_handles.extend([l_c47, l_c55, l_td, l_exp])
 
     ax_cut.set_xlim(60, 148)
     ax_cut.set_ylim(130, 308)
-    ax_cut.set_xlabel(r"SER cutoff (eV)")
-    ax_cut.set_ylabel(r"DER cutoff (eV)", labelpad=2.0)
-    ax_cut.tick_params(labelsize=9.0)
+    ax_cut.set_xlabel(r"SER cutoff (eV)", fontsize=11.6)
+    ax_cut.set_ylabel(r"DER cutoff (eV)", fontsize=11.6, labelpad=2.0)
+    ax_cut.tick_params(labelsize=10.5)
+
+    ax_a_hdr = fig.add_subplot(gs[0, 0], frameon=False)
+    ax_a_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_a_hdr.grid(False)
+    ax_a_hdr.legend(a_handles, [h.get_label() for h in a_handles],
+                    bbox_to_anchor=(0.5, 1.02), ncol=4, loc="lower center",
+                    frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
+                    fontsize=9.8, borderpad=0.22, handlelength=1.05, handletextpad=0.24, columnspacing=0.40)
+    ax_a_hdr.set_title(r"\textbf{(a)}", loc="left", fontsize=15.0, pad=54)
+
+    # ------------------------------------------------------------------
+    # (b) 3D+3D Helium Gabor Map vs Classical 2e DER Trajectories
+    # ------------------------------------------------------------------
+    sub_b = gs[0, 1].subgridspec(1, 2, width_ratios=[1.0, 0.048], wspace=0.045)
+    ax = fig.add_subplot(sub_b[0, 0])
+    cax = fig.add_subplot(sub_b[0, 1])
+    if d_I200_52[1] is not None:
+        tr_g, E0_g, max_ev = d_I200_52[1], 0.238724, 285.0
+    else:
+        tr_g, E0_g, max_ev = d_I150_52[1], 0.206741, 250.0
+
+    tc, ev_g, logS = gabor_map_3d(tr_g["t"], tr_g["acc_z"], sigma_t=8.5, n_t=240, max_ev=max_ev)
+    im = ax.pcolormesh(tc, ev_g, logS, shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True)
+    sc = solve_semiclassical_trajectories(E0_g, OMEGA_400, n_cycles=8.0, envelope="sin2")
+    l_s1, = ax.plot(sc["t_cyc"], sc["he_ser_eV"], "-", color=C["cyan"], lw=1.7, alpha=0.95, label=r"He ($3.17U_p$)")
+    l_s2, = ax.plot(sc["t_cyc"], sc["hep_ser_eV"], ":", color=C["amber"], lw=1.7, alpha=0.96, label=r"$\mathrm{He}^+$ ($3.17U_p$)")
+    l_d1, = ax.plot(sc["t_cyc"], sc["der_case1_eV"], "--", color=C["magenta"], lw=1.8, alpha=0.96, label=r"Case I ($4.70U_p$)")
+    l_d2, = ax.plot(sc["t_cyc"], sc["der_case2_eV"], "-", color=C["red"], lw=2.0, alpha=0.96, label=r"Case II ($5.55U_p$)")
+    ax.grid(False)
+    ax.set_xlim(0.0, 8.0)
+    ax.set_ylim(5.0, max_ev)
+    ax.set_xlabel(r"Driving laser time $t / T_0$")
+    ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
+    cbar = fig.colorbar(im, cax=cax)
+    cbar.set_label(r"$\log_{10} S_{\mathrm{3D}}(t,\Omega)$", fontsize=12.5)
+    cbar.ax.tick_params(labelsize=11.0)
 
     ax_b_hdr = fig.add_subplot(gs[0, 1], frameon=False)
     ax_b_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
     ax_b_hdr.grid(False)
+    b_handles = [l_s1, l_s2, l_d1, l_d2]
     ax_b_hdr.legend(b_handles, [h.get_label() for h in b_handles],
-                    bbox_to_anchor=(0.5, 1.02), ncol=4, loc="lower center",
-                    frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-                    fontsize=8.6, borderpad=0.26, handlelength=1.25, handletextpad=0.3, columnspacing=0.55)
-    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0, pad=44)
+                    bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
+    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=15.0, pad=54)
 
     # ------------------------------------------------------------------
-    # (c) Live Sub-Cycle 3D+3D Entanglement S_vN(t) & Double Continuum P_II(t)
+    # (c) Sub-Cycle 3D+3D Entanglement S_vN(t) & Double Continuum P_II(t)
     # ------------------------------------------------------------------
     ax = fig.add_subplot(gs[1, 0])
     ax2 = ax.twinx()
     lines = []
     for pair, col, ls, lbl in [
-        (d_I090_52, C["green"], "-", r"$0.90\!\times\!10^{15}$ Full"),
-        (d_I090_k0, C["orange"], "-.", r"$0.90$ ($K_{\max}\!=\!0$)"),
-        (d_I150_52, C["blue"], "-", r"$1.50\!\times\!10^{15}$ Full"),
-        (d_I200_52, C["red"], "-", r"$2.00\!\times\!10^{15}$ Full"),
-        (d_I150_v0, C["grey"], ":", r"$V_{ee}\!=\!0$ ($S_{\mathrm{vN}}\!\equiv\!0$)"),
+        (d_I090_52, C["green"], "-", r"$0.90$ Full"),
+        (d_I090_k0, C["amber"], "-.", r"$0.90$ ($K_{\max}\!=\!0$)"),
+        (d_I150_52, C["blue"], "-", r"$1.50$ Full"),
+        (d_I200_52, C["red"], "-", r"$2.00$ Full"),
+        (d_I150_v0, C["grey"], ":", r"$V_{ee}\!=\!0$"),
     ]:
         if pair[1] is None:
             continue
         tr = pair[1]
         m_v = tr["s_vn"] >= -1e-6
-        l, = ax.plot(tr["t"][m_v] / T0_400, tr["s_vn"][m_v], color=col, ls=ls, lw=1.65, label=lbl)
+        l, = ax.plot(tr["t"][m_v] / T0_400, tr["s_vn"][m_v], color=col, ls=ls, lw=2.0, label=lbl)
         lines.append(l)
 
     tr_hi = d_I200_52[1] if d_I200_52[1] is not None else d_I150_52[1]
-    lbl_hi = r"$P_{\mathrm{II}}$ ($2.00\!\times\!10^{15}$)" if d_I200_52[1] is not None else r"$P_{\mathrm{II}}$ ($1.50\!\times\!10^{15}$)"
+    lbl_hi = r"$P_{\mathrm{II}}$ ($2.00$)" if d_I200_52[1] is not None else r"$P_{\mathrm{II}}$ ($1.50$)"
     l_pii, = ax2.semilogy(tr_hi["t"] / T0_400, np.maximum(tr_hi["p_ii"], 1e-9),
-                          color=C["purple"], ls="--", lw=1.4, alpha=0.88, label=lbl_hi)
+                          color=C["purple"], ls="--", lw=1.8, alpha=0.90, label=lbl_hi)
     lines.append(l_pii)
-
-    # Visceral 3.55x entanglement surge arrow (0.060 -> 0.214) in open upper-left space
-    if d_I200_52[1] is not None:
-        tr200 = d_I200_52[1]
-        mv200 = tr200["s_vn"] >= -1e-6
-        svn0 = float(tr200["s_vn"][mv200][0])
-        idx_pk = int(np.argmax(tr200["s_vn"][mv200]))
-        t_pk = float(tr200["t"][mv200][idx_pk] / T0_400)
-        svn_pk = float(tr200["s_vn"][mv200][idx_pk])
-        ax.plot([0.45, t_pk], [svn_pk, svn_pk], ":", color=C["red"], lw=1.0, alpha=0.8, zorder=5)
-        ax.annotate("", xy=(0.55, svn_pk), xytext=(0.55, svn0),
-                    arrowprops=dict(arrowstyle="<->", color=C["red"], lw=1.35, shrinkA=0, shrinkB=0),
-                    zorder=6)
-        ax.text(
-            0.70, 0.5 * (svn0 + svn_pk) + 0.015,
-            r"\textbf{3.55-fold surge}" "\n" r"($0.060\to 0.214$)",
-            fontsize=8.8, color=C["red"], ha="left", va="center", zorder=7,
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#fca5a5", alpha=0.96),
-        )
 
     ax.set_xlim(0, 8.0)
     ax.set_ylim(-0.005, max(0.245, ax.get_ylim()[1] * 1.12))
@@ -438,49 +413,36 @@ def main() -> int:
     ax2.tick_params(axis="y", labelcolor=C["purple"])
     ax.legend(lines, [l.get_label() for l in lines], bbox_to_anchor=(0.5, 1.02), ncol=3,
               loc="lower center", frameon=True, framealpha=0.98, facecolor="#fafafa",
-              edgecolor="#d4d4d4", fontsize=8.5, borderpad=0.24, handlelength=1.1,
-              handletextpad=0.28, columnspacing=0.45)
-    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
+              edgecolor="#d4d4d4", fontsize=9.8, borderpad=0.22, handlelength=1.10,
+              handletextpad=0.25, columnspacing=0.40)
+    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=15.0, pad=54)
 
     # ------------------------------------------------------------------
-    # (d) Live 2,304-Core 3D+3D Helium Gabor Map vs Classical 2e DER Trajectories
+    # (d) 3D+3D Convergence Check (52ch vs 88ch vs dr=0.128/dt=0.008)
     # ------------------------------------------------------------------
-    sub_d = gs[1, 1].subgridspec(1, 2, width_ratios=[1.0, 0.048], wspace=0.045)
-    ax = fig.add_subplot(sub_d[0, 0])
-    cax = fig.add_subplot(sub_d[0, 1])
-    if d_I200_52[1] is not None:
-        tr_g, E0_g, I_lbl, max_ev = d_I200_52[1], 0.238724, r"2.00\!\times\!10^{15}", 285.0
-    else:
-        tr_g, E0_g, I_lbl, max_ev = d_I150_52[1], 0.206741, r"1.50\!\times\!10^{15}", 250.0
+    ax = fig.add_subplot(gs[1, 1])
+    for r, col, lw, ls, lbl in [
+        (r090_52, C["blue"], 1.95, "-", r"52ch ($l_{\max}\!=\!4, L_{\max}\!=\!6$)"),
+        (r090_88, C["red"], 1.80, "--", r"88ch ($l_{\max}\!=\!5, L_{\max}\!=\!8$)"),
+        (r090_dr, C["green"], 1.75, "-.", r"52ch fine ($\Delta r\!=\!0.128$)"),
+    ]:
+        if r is None:
+            continue
+        m = (r["ev"] >= 5.0) & (r["ev"] <= 235.0)
+        ax.semilogy(r["ev"][m], r["pn"][m], color=col, lw=0.6, alpha=0.24)
+        ax.semilogy(r["ev"][m], r["env"][m], color=col, lw=lw, ls=ls, alpha=0.96, label=lbl)
+    ax.axvline(67.1, color=C["black"], ls=":", lw=1.25, ymax=0.80)
+    ax.axvline(153.2, color=C["red"], ls="--", lw=1.35, ymax=0.80)
+    ax.set_xlim(5, 235)
+    ax.set_ylim(1e-17, 1e3)
+    ax.text(67.1, 420.0, r"He", fontsize=10.5, ha="center", va="top", color=C["black"], zorder=6)
+    ax.text(153.2, 420.0, r"$I_0+5.5U_p$", fontsize=10.5, ha="center", va="top", color=C["red"], zorder=6)
+    ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
+    ax.set_ylabel(r"3D HHG $S(\Omega)/S_{\max}$")
+    ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
+    ax.set_title(r"\textbf{(d)}", loc="left", fontsize=15.0, pad=54)
 
-    tc, ev_g, logS = gabor_map_3d(tr_g["t"], tr_g["acc_z"], sigma_t=8.5, n_t=240, max_ev=max_ev)
-    im = ax.pcolormesh(tc, ev_g, logS, shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True)
-    sc = solve_semiclassical_trajectories(E0_g, OMEGA_400, n_cycles=8.0, envelope="sin2")
-    l_s1, = ax.plot(sc["t_cyc"], sc["he_ser_eV"], "-", color="white", lw=1.3, alpha=0.92, label=r"He SER ($3.17U_p$)")
-    l_s2, = ax.plot(sc["t_cyc"], sc["hep_ser_eV"], ":", color="#ffe066", lw=1.3, alpha=0.95, label=r"$\mathrm{He}^+$ ($3.17U_p$)")
-    l_d1, = ax.plot(sc["t_cyc"], sc["der_case1_eV"], "--", color="#ffb3ff", lw=1.45, alpha=0.95, label=r"DER Case I ($4.70U_p$)")
-    l_d2, = ax.plot(sc["t_cyc"], sc["der_case2_eV"], "-", color="#ff5555", lw=1.6, alpha=0.95, label=r"DER Case II ($5.55U_p$)")
-    ax.grid(False)
-    ax.set_xlim(0.0, 8.0)
-    ax.set_ylim(5.0, max_ev)
-    ax.set_xlabel(r"Driving laser time $t / T_0$")
-    ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    cbar = fig.colorbar(im, cax=cax)
-    cbar.set_label(r"$\log_{10} S_{\mathrm{3D}}(t,\Omega)$", fontsize=9.8)
-    cbar.ax.tick_params(labelsize=8.8)
-
-    ax_d_hdr = fig.add_subplot(gs[1, 1], frameon=False)
-    ax_d_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
-    ax_d_hdr.grid(False)
-    d_handles = [l_s1, l_s2, l_d1, l_d2]
-    ax_d_hdr.legend(d_handles, [h.get_label() for h in d_handles],
-                    bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
-                    frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
-                    labelcolor="white", fontsize=8.6, borderpad=0.26, handlelength=1.45,
-                    handletextpad=0.38, columnspacing=0.75)
-    ax_d_hdr.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
-
-    fig.subplots_adjust(left=0.075, right=0.945, top=0.88, bottom=0.075)
+    fig.subplots_adjust(left=0.085, right=0.95, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_p = FIGS / "fig12_3d_convergence_scaling_entanglement_gabor.pdf"
     png_p = FIGS / "fig12_3d_convergence_scaling_entanglement_gabor.png"

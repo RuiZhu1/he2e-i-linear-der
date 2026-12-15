@@ -48,11 +48,13 @@ C = {
     "blue": "#0072B2",
     "orange": "#D55E00",
     "green": "#009E73",
-    "purple": "#CC79A7",
-    "red": "#B22222",
-    "cyan": "#56B4E9",
+    "purple": "#7E3AF2",
+    "red": "#CC3311",
+    "cyan": "#00B4D8",
+    "amber": "#E69F00",
+    "magenta": "#D946EF",
     "black": "#1A1A1A",
-    "gray": "#666666",
+    "gray": "#4D4D4D",
 }
 
 
@@ -228,13 +230,13 @@ def setup_style() -> None:
         "font.family": "serif",
         "font.serif": ["Computer Modern Roman"],
         "text.latex.preamble": r"\usepackage{amsmath,amssymb}",
-        "axes.labelsize": 10.5,
-        "axes.titlesize": 11.5,
-        "xtick.labelsize": 9.5,
-        "ytick.labelsize": 9.5,
-        "legend.fontsize": 8.8,
-        "lines.linewidth": 1.5,
-        "axes.linewidth": 0.9,
+        "axes.labelsize": 13.0,
+        "axes.titlesize": 15.0,
+        "xtick.labelsize": 11.5,
+        "ytick.labelsize": 11.5,
+        "legend.fontsize": 10.2,
+        "lines.linewidth": 1.9,
+        "axes.linewidth": 1.0,
         "xtick.direction": "in",
         "ytick.direction": "in",
         "xtick.top": True,
@@ -247,111 +249,71 @@ def setup_style() -> None:
 
 def generate_fig10(summary: dict, sc_225: dict) -> None:
     setup_style()
-    fig = plt.figure(figsize=(10.8, 8.3))
-    outer = gridspec.GridSpec(2, 2, figure=fig, wspace=0.39, hspace=0.62)
+    fig = plt.figure(figsize=(10.0, 8.15))
+    outer = gridspec.GridSpec(2, 2, figure=fig, wspace=0.44, hspace=0.68)
 
     leg_kw = dict(loc="lower center", frameon=True, framealpha=0.98,
-                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=8.7,
-                  borderpad=0.28, handlelength=1.45, handletextpad=0.38, columnspacing=0.75)
+                  facecolor="#fafafa", edgecolor="#d4d4d4", fontsize=10.2,
+                  borderpad=0.25, handlelength=1.30, handletextpad=0.30, columnspacing=0.52)
 
     # ------------------------------------------------------------------
-    # (a) Quantum TDSE Gabor Map + Exact Classical 2e Semiclassical Overlay
+    # (a) 400 nm 1D+1D Intensity Scan (spectra + experimental cutoff fit)
     # ------------------------------------------------------------------
-    sub_a = outer[0, 0].subgridspec(1, 2, width_ratios=[1.0, 0.048], wspace=0.045)
+    sub_a = outer[0, 0].subgridspec(1, 2, width_ratios=[1.48, 1.0], wspace=0.42)
     ax = fig.add_subplot(sub_a[0, 0])
-    cax = fig.add_subplot(sub_a[0, 1])
-    tr225 = load_csv(NP_DIR / "np2026_1d_he_full.csv")
-    t_cyc, e_axis, S_tf = gabor_spectrogram_ev(tr225["t"], tr225["acc"], OMEGA_400, e_max_ev=315.0)
-    pcm = ax.pcolormesh(
-        t_cyc, e_axis, np.log10(S_tf),
-        shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True,
-    )
-    l_s1, = ax.plot(sc_225["t_cyc"], sc_225["he_ser_eV"], "-", color="white", linewidth=1.35, alpha=0.92,
-                    label=r"He SER ($3.17U_p$)")
-    l_s2, = ax.plot(sc_225["t_cyc"], sc_225["hep_ser_eV"], ":", color="#ffee88", linewidth=1.35, alpha=0.95,
-                    label=r"$\mathrm{He}^+$ ($3.17U_p$)")
-    l_d1, = ax.plot(sc_225["t_cyc"], sc_225["der_case1_eV"], "--", color="#ffb3ff", linewidth=1.45,
-                    label=r"DER Case I ($4.70U_p$)")
-    l_d2, = ax.plot(sc_225["t_cyc"], sc_225["der_case2_eV"], "-", color="#ff5555", linewidth=1.65,
-                    label=r"DER Case II ($5.55U_p$)")
-    ax.set_xlim(0.0, 8.0)
-    ax.set_ylim(0.0, 315.0)
-    ax.set_xlabel(r"Driving laser time $t / T_0$")
-    ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    ax.grid(False)
-    cbar = fig.colorbar(pcm, cax=cax)
-    cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=9.8)
-    cbar.ax.tick_params(labelsize=8.8)
-
-    ax_a_hdr = fig.add_subplot(outer[0, 0], frameon=False)
-    ax_a_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
-    ax_a_hdr.grid(False)
-    a_handles = [l_s1, l_s2, l_d1, l_d2]
-    ax_a_hdr.legend(a_handles, [h.get_label() for h in a_handles],
-                    bbox_to_anchor=(0.5, 1.02), ncol=2, loc="lower center",
-                    frameon=True, framealpha=0.95, facecolor="#1f2238", edgecolor="#555a77",
-                    labelcolor="white", fontsize=8.6, borderpad=0.26, handlelength=1.45,
-                    handletextpad=0.38, columnspacing=0.75)
-    ax_a_hdr.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0, pad=44)
-
-    # ------------------------------------------------------------------
-    # (b) 400 nm Intensity Scan (clean side-by-side: spectra + cutoff fit)
-    # ------------------------------------------------------------------
-    sub_b = outer[0, 1].subgridspec(1, 2, width_ratios=[1.50, 1.0], wspace=0.34)
-    ax = fig.add_subplot(sub_b[0, 0])
-    ax_cut = fig.add_subplot(sub_b[0, 1])
+    ax_cut = fig.add_subplot(sub_a[0, 1])
 
     colors_i = [C["green"], C["blue"], C["red"]]
-    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.92)
-    b_handles = []
+    a_handles = []
     for idx, item in enumerate(summary["intensity_scan"]):
         tr = load_csv(Path(item["csv"]))
         ev, sp = hhg_spectrum_ev(tr["t"], tr["acc"])
         m_ref = (ev >= 10.0) & (ev <= 90.0)
         pn = np.maximum(sp / float(np.max(sp[m_ref])), 1e-18)
         m_p = (ev >= 5.0) & (ev <= 395.0)
-        lbl = rf"${item['intensity_1e15']:.2f}\!\times\!10^{{15}}$"
-        l_s, = ax.semilogy(ev[m_p], pn[m_p], color=colors_i[idx], linewidth=1.3, alpha=0.92, label=lbl)
-        b_handles.append(l_s)
-        ax.axvline(item["cut_der55_eV"], color=colors_i[idx], linestyle="--", linewidth=1.05, alpha=0.85, ymax=0.81)
-        txt = rf"{item['cut_der55_eV']:.0f}\;eV" if idx == 2 else rf"{item['cut_der55_eV']:.0f}"
-        x_p = item["cut_der55_eV"] + (10.0 if idx == 2 else 0.0)
-        ax.text(x_p, 420.0, txt, fontsize=8.5, ha="center", va="top", color=colors_i[idx], bbox=pill, zorder=6)
+        lbl = rf"${item['intensity_1e15']:.2f}$"
+        l_s, = ax.semilogy(ev[m_p], pn[m_p], color=colors_i[idx], linewidth=1.7, alpha=0.94, label=lbl)
+        a_handles.append(l_s)
+        ax.axvline(item["cut_der55_eV"], color=colors_i[idx], linestyle="--", linewidth=1.2, alpha=0.85, ymax=0.80)
+        txt = rf"{item['cut_der55_eV']:.0f}"
+        x_p = item["cut_der55_eV"] + (8.0 if idx == 2 else 0.0)
+        ax.text(x_p, 420.0, txt, fontsize=9.8, ha="center", va="top", color=colors_i[idx], zorder=6)
 
     ax.set_xlim(5, 395)
     ax.set_ylim(1e-16, 1e3)
-    ax.set_xlabel(r"Photon energy $\hbar\Omega$ (eV)")
-    ax.set_ylabel(r"Normalized 2e HHG $S(\Omega) / S_{\max}$")
+    ax.set_xlabel(r"Photon energy $\hbar\Omega$ (eV)", fontsize=11.6)
+    ax.set_ylabel(r"2e HHG $S(\Omega) / S_{\max}$")
+    ax.tick_params(labelsize=10.8)
 
     ser_grid = np.linspace(90, 175, 50)
     up_grid = (ser_grid - IP1_EV) / 3.17
-    l_c47, = ax_cut.plot(ser_grid, IP1_EV + IP2_EV + 4.70 * up_grid, "--", color=C["purple"], lw=1.15, label=r"$4.7U_p$")
-    l_c55, = ax_cut.plot(ser_grid, IP1_EV + IP2_EV + 5.55 * up_grid, "-", color=C["red"], lw=1.25, label=r"$5.5U_p$")
+    l_c47, = ax_cut.plot(ser_grid, IP1_EV + IP2_EV + 4.70 * up_grid, "--", color=C["purple"], lw=1.45, label=r"$4.7U_p$")
+    l_c55, = ax_cut.plot(ser_grid, IP1_EV + IP2_EV + 5.55 * up_grid, "-", color=C["red"], lw=1.65, label=r"$5.5U_p$")
     exp_ser = np.array([110.0, 120.0, 140.0])
     exp_der = np.array([230.0, 250.0, 280.0])
-    l_exp = ax_cut.errorbar(exp_ser, exp_der, yerr=6.2, fmt="^", color=C["black"], markersize=4.8, lw=0.95, label=r"Exp.\ (2026)")
+    l_exp = ax_cut.errorbar(exp_ser, exp_der, yerr=6.2, fmt="^", color=C["black"], markersize=5.8, lw=1.15, label=r"Exp.")
     tdse_ser = np.array([x["cut_he_eV"] for x in summary["intensity_scan"]])
     tdse_der = np.array([x["measured_der_cutoff_eV"] for x in summary["intensity_scan"]])
-    l_td, = ax_cut.plot(tdse_ser, tdse_der, "o", color=C["blue"], markersize=5.6, label=r"1D+1D TDSE")
-    b_handles.extend([l_c47, l_c55, l_td, l_exp])
+    l_td, = ax_cut.plot(tdse_ser, tdse_der, "o", color=C["blue"], markersize=6.5, label=r"1D+1D")
+    a_handles.extend([l_c47, l_c55, l_td, l_exp])
 
-    ax_cut.set_xlabel(r"SER cutoff (eV)")
-    ax_cut.set_ylabel(r"DER cutoff (eV)", labelpad=2.0)
-    ax_cut.tick_params(labelsize=9.0)
+    ax_cut.set_xlabel(r"SER cutoff (eV)", fontsize=11.6)
+    ax_cut.set_ylabel(r"DER cutoff (eV)", fontsize=11.6, labelpad=2.0)
+    ax_cut.tick_params(labelsize=10.5)
 
-    ax_b_hdr = fig.add_subplot(outer[0, 1], frameon=False)
-    ax_b_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
-    ax_b_hdr.grid(False)
-    ax_b_hdr.legend(b_handles, [h.get_label() for h in b_handles],
+    ax_a_hdr = fig.add_subplot(outer[0, 0], frameon=False)
+    ax_a_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_a_hdr.grid(False)
+    ax_a_hdr.legend(a_handles, [h.get_label() for h in a_handles],
                     bbox_to_anchor=(0.5, 1.02), ncol=4, loc="lower center",
                     frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-                    fontsize=8.6, borderpad=0.26, handlelength=1.25, handletextpad=0.3, columnspacing=0.55)
-    ax_b_hdr.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0, pad=44)
+                    fontsize=9.8, borderpad=0.22, handlelength=1.05, handletextpad=0.24, columnspacing=0.40)
+    ax_a_hdr.set_title(r"\textbf{(a)}", loc="left", fontsize=15.0, pad=54)
 
     # ------------------------------------------------------------------
-    # (c) Continuous e-e Correlation Dial: vee_scale = 0.0 -> 0.25 -> 0.50 -> 0.75 -> 1.0
+    # (b) Continuous e-e Correlation Dial: vee_scale = 0.0 -> 1.0
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(outer[1, 0])
+    ax = fig.add_subplot(outer[0, 1])
     dial_colors = [C["orange"], C["purple"], C["cyan"], C["green"], C["blue"]]
     for idx, item in enumerate(summary["vee_dial"]):
         tr = load_csv(Path(item["csv"]))
@@ -360,66 +322,90 @@ def generate_fig10(summary: dict, sc_225: dict) -> None:
         pn = np.maximum(sp / float(np.max(sp[m_ref])), 1e-18)
         m_p = (ev >= 140.0) & (ev <= 315.0)
         sc = item["vee_scale"]
-        lw = 1.7 if sc in (0.0, 1.0) else 1.2
+        lw = 2.05 if sc in (0.0, 1.0) else 1.5
         ax.semilogy(ev[m_p], pn[m_p], color=dial_colors[idx], linewidth=lw,
-                    label=rf"$\lambda_{{ee}}\!=\!{sc:.2f}$ (${item['imag_final_energy']:.2f}$)")
+                    label=rf"$\lambda_{{ee}}\!=\!{sc:.2f}$")
     cut_dial = IP1_EV + IP2_EV + 5.55 * (0.253205**2 / (4.0 * OMEGA_400**2)) * EV_PER_AU
-    ax.axvline(cut_dial, color=C["red"], linestyle="--", linewidth=1.15, ymax=0.81, label=r"$I_0+5.5U_p$")
-    ax.text(cut_dial, 420.0, r"$I_0+5.5U_p$", fontsize=8.6, ha="center", va="top", color=C["red"], bbox=pill, zorder=6)
+    ax.axvline(cut_dial, color=C["red"], linestyle="--", linewidth=1.4, ymax=0.80, label=r"$I_0+5.5U_p$")
+    ax.text(cut_dial, 220.0, r"$I_0+5.5U_p$", fontsize=10.5, ha="center", va="top", color=C["red"], zorder=6)
     ax.set_xlim(140, 315)
     ax.set_ylim(1e-16, 1e3)
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    ax.set_ylabel(r"Normalized HHG power $S(\Omega) / S_{\max}$")
+    ax.set_ylabel(r"Normalized HHG $S(\Omega) / S_{\max}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), ncol=3, loc="lower center",
               frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-              fontsize=8.5, borderpad=0.24, handlelength=1.05, handletextpad=0.26, columnspacing=0.40)
-    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
+              fontsize=9.8, borderpad=0.22, handlelength=1.10, handletextpad=0.25, columnspacing=0.40)
+    ax.set_title(r"\textbf{(b)}", loc="left", fontsize=15.0, pad=54)
 
     # ------------------------------------------------------------------
-    # (d) DER Band Yield & Entanglement vs Correlation Strength lambda_ee
+    # (c) DER Band Yield & Entanglement vs Correlation Strength lambda_ee
     # ------------------------------------------------------------------
-    ax = fig.add_subplot(outer[1, 1])
+    ax = fig.add_subplot(outer[1, 0])
     lams = np.array([x["vee_scale"] for x in summary["vee_dial"]])
     der_yield = np.array([max(x["der_band_245_280_mean"], 1e-18) for x in summary["vee_dial"]])
     gs_slin = np.array([x["gs_s_lin"] for x in summary["vee_dial"]])
     fin_slin = np.array([x["final_s_lin"] for x in summary["vee_dial"]])
 
-    l1, = ax.semilogy(lams, der_yield, "o-", color=C["blue"], markersize=6.5, linewidth=1.9,
-                      label=r"DER band $[245,280]\;\mathrm{eV}$ yield")
+    l1, = ax.semilogy(lams, der_yield, "o-", color=C["blue"], markersize=7.2, linewidth=2.2,
+                      label=r"DER yield ($245\text{--}280\;\mathrm{eV}$)")
     ax.set_xlabel(r"Correlation strength $\lambda_{ee}$")
     ax.set_ylabel(r"Integrated DER yield", color=C["blue"])
     ax.tick_params(axis="y", labelcolor=C["blue"])
     ax.set_xticks(lams)
     ax.set_ylim(1e-17, 1e-10)
 
-    # Visceral ~10^5x threshold turn-on arrow between lambda_ee = 0 and lambda_ee = 0.25
-    if len(der_yield) >= 2:
-        ax.plot([0.0, 0.25], [der_yield[0], der_yield[0]], ":", color=C["blue"], lw=1.0, alpha=0.8, zorder=4)
-        ax.annotate("", xy=(0.25, der_yield[1] * 0.72), xytext=(0.25, der_yield[0] * 1.35),
-                    arrowprops=dict(arrowstyle="<->", color=C["blue"], lw=1.4, shrinkA=0, shrinkB=0),
-                    zorder=6)
-        ax.text(
-            0.28, 2.2e-14,
-            r"$\mathbf{\sim\!10^5}$\textbf{-fold turn-on}" "\n" r"($\lambda_{ee}: 0\to 0.25$)",
-            fontsize=8.8, color=C["blue"], ha="left", va="center", zorder=7,
-            bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#93c5fd", alpha=0.96),
-        )
-
     ax2 = ax.twinx()
-    l2, = ax2.plot(lams, fin_slin, "s--", color=C["orange"], markersize=5.8, linewidth=1.65,
-                   label=r"Post-pulse entanglement $S_{\mathrm{lin}}(T_p)$")
-    l3, = ax2.plot(lams, gs_slin, "^:", color=C["green"], markersize=5.2, linewidth=1.35,
+    l2, = ax2.plot(lams, fin_slin, "s--", color=C["orange"], markersize=6.6, linewidth=2.0,
+                   label=r"Post-pulse $S_{\mathrm{lin}}(T_p)$")
+    l3, = ax2.plot(lams, gs_slin, "^:", color=C["green"], markersize=6.0, linewidth=1.7,
                    label=r"Ground-state $S_{\mathrm{lin}}(0)$")
-    ax2.set_ylabel(r"Two-electron entanglement $S_{\mathrm{lin}}$", color=C["orange"])
+    ax2.set_ylabel(r"Entanglement $S_{\mathrm{lin}}$", color=C["orange"])
     ax2.tick_params(axis="y", labelcolor=C["orange"])
     ax2.set_ylim(-0.005, max(float(np.max(fin_slin)) * 1.18, 0.08))
     ax2.grid(False)
 
     ax.legend([l1, l2, l3], [l1.get_label(), l2.get_label(), l3.get_label()],
               bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
-    ax.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
+    ax.set_title(r"\textbf{(c)}", loc="left", fontsize=15.0, pad=54)
 
-    fig.subplots_adjust(left=0.075, right=0.945, top=0.88, bottom=0.075)
+    # ------------------------------------------------------------------
+    # (d) Quantum 1D+1D Gabor Map + Exact Classical 2e Semiclassical Overlay
+    # ------------------------------------------------------------------
+    sub_d = outer[1, 1].subgridspec(1, 2, width_ratios=[1.0, 0.048], wspace=0.045)
+    ax = fig.add_subplot(sub_d[0, 0])
+    cax = fig.add_subplot(sub_d[0, 1])
+    tr225 = load_csv(NP_DIR / "np2026_1d_he_full.csv")
+    t_cyc, e_axis, S_tf = gabor_spectrogram_ev(tr225["t"], tr225["acc"], OMEGA_400, e_max_ev=315.0)
+    pcm = ax.pcolormesh(
+        t_cyc, e_axis, np.log10(S_tf),
+        shading="auto", cmap="turbo", vmin=-13.0, vmax=0.0, rasterized=True,
+    )
+    l_s1, = ax.plot(sc_225["t_cyc"], sc_225["he_ser_eV"], "-", color=C["cyan"], linewidth=1.7, alpha=0.95,
+                    label=r"He ($3.17U_p$)")
+    l_s2, = ax.plot(sc_225["t_cyc"], sc_225["hep_ser_eV"], ":", color=C["amber"], linewidth=1.7, alpha=0.96,
+                    label=r"$\mathrm{He}^+$ ($3.17U_p$)")
+    l_d1, = ax.plot(sc_225["t_cyc"], sc_225["der_case1_eV"], "--", color=C["magenta"], linewidth=1.8,
+                    label=r"Case I ($4.70U_p$)")
+    l_d2, = ax.plot(sc_225["t_cyc"], sc_225["der_case2_eV"], "-", color=C["red"], linewidth=2.0,
+                    label=r"Case II ($5.55U_p$)")
+    ax.set_xlim(0.0, 8.0)
+    ax.set_ylim(0.0, 315.0)
+    ax.set_xlabel(r"Driving laser time $t / T_0$")
+    ax.set_ylabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
+    ax.grid(False)
+    cbar = fig.colorbar(pcm, cax=cax)
+    cbar.set_label(r"$\log_{10} S(t, \Omega)$", fontsize=12.5)
+    cbar.ax.tick_params(labelsize=11.0)
+
+    ax_d_hdr = fig.add_subplot(outer[1, 1], frameon=False)
+    ax_d_hdr.tick_params(labelcolor="none", top=False, bottom=False, left=False, right=False)
+    ax_d_hdr.grid(False)
+    d_handles = [l_s1, l_s2, l_d1, l_d2]
+    ax_d_hdr.legend(d_handles, [h.get_label() for h in d_handles],
+                    bbox_to_anchor=(0.5, 1.02), ncol=2, **leg_kw)
+    ax_d_hdr.set_title(r"\textbf{(d)}", loc="left", fontsize=15.0, pad=54)
+
+    fig.subplots_adjust(left=0.085, right=0.95, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_path = FIGS / "fig10_day1_semiclassical_intensity_and_vee_dial.pdf"
     png_path = FIGS / "fig10_day1_semiclassical_intensity_and_vee_dial.png"

@@ -74,6 +74,7 @@ TEX_FORBIDDEN_PATTERNS: Sequence[Tuple[str, re.Pattern[str]]] = (
     ("Miller", re.compile(r"\bMiller\b")),
     ("intra-NUMA", re.compile(r"\bintra[-\s]+NUMA\b", re.IGNORECASE)),
     ("MPI-IO", re.compile(r"\bMPI[-\s]+IO\b")),
+    ("dB-unit", re.compile(r"\bdB\b")),
     ("trailing-multiplier-x", re.compile(r"(?:[0-9\}])\s*(?:\\times|×)(?=\s*(?:\$|[\}\)\.,;]|$))")),
 )
 
@@ -263,6 +264,41 @@ def check_tex_urls_and_data_availability(tex_path: Path) -> CheckResult:
         f"{len(issues)} invariant violation(s)",
         issues,
     )
+
+
+def check_tex_citation_order(tex_path: Path) -> CheckResult:
+    """Verify whole figures (1..4), subpanels (a..d), and tables (I..II) are first cited in order."""
+    if not tex_path.exists():
+        return CheckResult("Fig/Table cite order", False, "FAIL", f"Missing {tex_path}")
+    comment_free = strip_tex_comments(tex_path.read_text(encoding="utf-8"))
+    body = re.sub(r"\\caption\{.*?\}", "", comment_free, flags=re.DOTALL)
+    refs = re.findall(r"\\ref\{(fig:fig\d|tab:[a-z]+)\}(?:\(([a-d])\)(?:--\(([a-d])\))?)?", body)
+    seen_fig: List[str] = []
+    seen_tab: List[str] = []
+    sub_seen: Dict[str, List[str]] = {}
+    for tgt, s1, s2 in refs:
+        if tgt.startswith("fig:"):
+            if tgt not in seen_fig:
+                seen_fig.append(tgt)
+            for s in (s1, s2):
+                if s:
+                    sub_seen.setdefault(tgt, [])
+                    if s not in sub_seen[tgt]:
+                        sub_seen[tgt].append(s)
+        else:
+            if tgt not in seen_tab:
+                seen_tab.append(tgt)
+    issues: List[str] = []
+    if seen_fig != ["fig:fig1", "fig:fig2", "fig:fig3", "fig:fig4"]:
+        issues.append(f"Whole-figure order {seen_fig} != ['fig:fig1'..'fig:fig4']")
+    if seen_tab != ["tab:convergence", "tab:scaling"]:
+        issues.append(f"Table order {seen_tab} != ['tab:convergence', 'tab:scaling']")
+    for fk in ("fig:fig1", "fig:fig2", "fig:fig3", "fig:fig4"):
+        if sub_seen.get(fk) != ["a", "b", "c", "d"]:
+            issues.append(f"{fk} subpanel first-cite order {sub_seen.get(fk)} != ['a','b','c','d']")
+    if not issues:
+        return CheckResult("Fig/Table cite order", True, "PASS", "Figs 1-4 (a-d) & Tables I-II strictly in order")
+    return CheckResult("Fig/Table cite order", False, "FAIL", f"{len(issues)} order violation(s)", issues)
 
 
 def check_latex_log(log_path: Path) -> CheckResult:
@@ -823,6 +859,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         check_tex_forbidden_tokens(tex_path),
         check_tex_kmax_order(tex_path),
         check_tex_urls_and_data_availability(tex_path),
+        check_tex_citation_order(tex_path),
         check_latex_log(log_path),
         check_pdfs_exist(root),
         check_panel_alignment(root),

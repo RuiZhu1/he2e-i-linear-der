@@ -44,13 +44,14 @@ I0_EV = IP1_EV + IP2_EV
 
 C = {
     "blue": "#0072B2",
-    "red": "#D55E00",
+    "orange": "#D55E00",
     "green": "#009E73",
-    "purple": "#CC79A7",
-    "orange": "#E69F00",
-    "cyan": "#56B4E9",
-    "black": "#222222",
-    "grey": "#666666",
+    "purple": "#7E3AF2",
+    "red": "#CC3311",
+    "amber": "#E69F00",
+    "cyan": "#00B4D8",
+    "black": "#1A1A1A",
+    "grey": "#4D4D4D",
 }
 
 
@@ -60,18 +61,18 @@ def setup_style() -> None:
         "font.serif": ["Computer Modern Roman", "DejaVu Serif"],
         "text.usetex": True,
         "text.latex.preamble": r"\usepackage{amsmath}\usepackage{amssymb}",
-        "axes.labelsize": 10.5,
-        "axes.titlesize": 11.5,
-        "xtick.labelsize": 9.5,
-        "ytick.labelsize": 9.5,
-        "legend.fontsize": 8.8,
-        "axes.linewidth": 0.9,
+        "axes.labelsize": 13.0,
+        "axes.titlesize": 15.0,
+        "xtick.labelsize": 11.5,
+        "ytick.labelsize": 11.5,
+        "legend.fontsize": 10.2,
+        "axes.linewidth": 1.0,
         "xtick.direction": "in",
         "ytick.direction": "in",
         "xtick.top": True,
         "ytick.right": True,
         "axes.grid": True,
-        "grid.alpha": 0.25,
+        "grid.alpha": 0.24,
         "grid.linestyle": "--",
         "grid.linewidth": 0.55,
         "savefig.dpi": 300,
@@ -241,58 +242,37 @@ def load_3d_campaign(folder: Path, tag: str, E0: float) -> Optional[dict]:
 def plot_campaign_panel(ax: plt.Axes, camp: dict, title: str, xmax: float,
                         enh_x: float, enh_label: str) -> None:
     styles = [
-        ("full", C["blue"], 1.6, "-", r"Full 3D+3D He ($V_{ee}=1$)"),
-        ("kmax0", C["green"], 1.2, "-", r"Radial screening only ($K_{\max}=0$)"),
-        ("vee0", C["red"], 1.35, "--", r"Uncorrelated ($V_{ee}=0$)"),
-        ("sae", C["grey"], 1.1, ":", r"3D Tong--Lin SAE"),
+        ("full", C["blue"], 1.9, "-", r"Full 3D+3D ($V_{ee}=1$)"),
+        ("kmax0", C["green"], 1.55, "-", r"Radial only ($K_{\max}=0$)"),
+        ("vee0", C["orange"], 1.60, "--", r"Uncorrelated ($V_{ee}=0$)"),
+        ("sae", C["grey"], 1.35, ":", r"3D Tong--Lin SAE"),
     ]
-    envs = {}
     for key, col, lw, ls, lbl in styles:
         if key not in camp["runs"]:
             continue
         r = camp["runs"][key]
         ev, pn = r["ev"], r["pn"]
         m = (ev >= 5.0) & (ev <= xmax)
-        ax.semilogy(ev[m], pn[m], color=col, lw=lw * 0.65, ls=ls, alpha=0.30)
+        ax.semilogy(ev[m], pn[m], color=col, lw=lw * 0.60, ls=ls, alpha=0.28)
         env = smooth_log10(ev[m], pn[m], sigma_ev=2.0)
-        envs[key] = (ev[m], env)
-        ax.semilogy(ev[m], env, color=col, lw=lw, ls=ls, alpha=0.95, label=lbl)
+        ax.semilogy(ev[m], env, color=col, lw=lw, ls=ls, alpha=0.96, label=lbl)
 
-    ax.axvline(camp["cut_he_eV"], color=C["black"], ls=":", lw=1.05, ymax=0.81)
-    ax.axvline(camp["cut_hep_eV"], color=C["orange"], ls="-.", lw=1.05, ymax=0.81)
-    ax.axvline(camp["cut_der55_eV"], color=C["purple"], ls="--", lw=1.2, ymax=0.81)
+    ax.axvline(camp["cut_he_eV"], color=C["black"], ls=":", lw=1.2, ymax=0.80)
+    ax.axvline(camp["cut_hep_eV"], color=C["amber"], ls="-.", lw=1.2, ymax=0.80)
+    ax.axvline(camp["cut_der55_eV"], color=C["red"], ls="--", lw=1.35, ymax=0.80)
 
     ax.set_xlim(5.0, xmax)
     ax.set_ylim(1e-18, 1e3)
-    pill = dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.92)
-    ax.text(camp["cut_he_eV"] - 2.0, 420.0, r"He SER", fontsize=8.6, ha="right", va="top", color=C["black"], bbox=pill, zorder=6)
-    ax.text(camp["cut_hep_eV"] + 2.0, 420.0, r"$\mathrm{He}^+$", fontsize=8.6, ha="left", va="top", color=C["orange"], bbox=pill, zorder=6)
-    ax.text(camp["cut_der55_eV"] + 2.5, 420.0, r"$I_0+5.5U_p$", fontsize=8.6, ha="left", va="top", color=C["purple"], bbox=pill, zorder=6)
-
-    # Vertical double-headed correlation enhancement arrow between Full 3D+3D and V_ee=0
-    if "full" in envs and "vee0" in envs:
-        ev_f, env_f = envs["full"]
-        ev_v, env_v = envs["vee0"]
-        y_top = float(np.interp(enh_x, ev_f, env_f))
-        y_bot = float(np.interp(enh_x, ev_v, env_v))
-        ax.annotate("", xy=(enh_x, y_top * 0.85), xytext=(enh_x, y_bot * 1.25),
-                    arrowprops=dict(arrowstyle="<->", color=C["blue"], lw=1.35, shrinkA=0, shrinkB=0),
-                    zorder=7)
-        ax.annotate(
-            enh_label,
-            xy=(enh_x + 1.5, 10.0 ** (0.5 * (math.log10(y_top) + math.log10(y_bot)))),
-            xytext=(xmax * 0.96, 2.5e-5),
-            ha="right", va="center", fontsize=8.8, color=C["blue"], zorder=8,
-            arrowprops=dict(arrowstyle="->", color=C["blue"], lw=1.05, shrinkB=3),
-            bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#cbd5e1", alpha=0.96),
-        )
+    ax.text(camp["cut_he_eV"] - 3.0, 220.0, r"He", fontsize=10.5, ha="right", va="top", color=C["black"], zorder=6)
+    ax.text(camp["cut_hep_eV"] + 3.0, 220.0, r"$\mathrm{He}^+$", fontsize=10.5, ha="left", va="top", color=C["amber"], zorder=6)
+    ax.text(camp["cut_der55_eV"] + 3.0, 220.0, r"$I_0+5.5U_p$", fontsize=10.5, ha="left", va="top", color=C["red"], zorder=6)
 
     ax.set_xlabel(r"Harmonic photon energy $\hbar\Omega$ (eV)")
-    ax.set_ylabel(r"3D HHG power $S(\Omega) / S_{\max}^{\mathrm{Full}}$")
+    ax.set_ylabel(r"3D HHG $S(\Omega) / S_{\max}^{\mathrm{Full}}$")
     ax.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
               frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-              fontsize=8.6, borderpad=0.30, handlelength=1.55, handletextpad=0.4, columnspacing=0.8)
-    ax.set_title(title, loc="left", fontsize=12.0, pad=44)
+              fontsize=10.2, borderpad=0.25, handlelength=1.30, handletextpad=0.32, columnspacing=0.58)
+    ax.set_title(title, loc="left", fontsize=15.0, pad=54)
 
 
 def main() -> int:
@@ -351,44 +331,32 @@ def main() -> int:
         print("No clean 3D+3D He CSVs found yet; re-run with --scaling-only or after pulling 2480699/2480700.")
         return 0
 
-    fig = plt.figure(figsize=(10.6, 8.3))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.62, wspace=0.28)
+    fig = plt.figure(figsize=(10.0, 8.15))
+    gs = GridSpec(2, 2, figure=fig, hspace=0.68, wspace=0.38)
 
     # Panel (a): Clean 3D+3D He 4-way at I=0.90e15 W/cm^2
     ax_a = fig.add_subplot(gs[0, 0])
     if c_090 is not None:
-        plot_campaign_panel(
-            ax_a, c_090,
-            r"\textbf{(a)}",
-            xmax=250.0,
-            enh_x=138.0,
-            enh_label=r"Factor $\mathbf{1.7\!\times\!10^5}$" "\n" r"over $V_{ee}\!=\!0$",
-        )
+        plot_campaign_panel(ax_a, c_090, r"\textbf{(a)}", xmax=250.0, enh_x=138.0, enh_label="")
     else:
         ax_a.text(0.5, 0.5, "Awaiting 3D+3D He I=0.90e15 data", ha="center", va="center", transform=ax_a.transAxes)
-        ax_a.set_title(r"\textbf{(a)}", loc="left", fontsize=12.0)
+        ax_a.set_title(r"\textbf{(a)}", loc="left", fontsize=15.0, pad=54)
 
-    # Panel (b): Flagship 4-Node 3D+3D He at I=1.50e15 W/cm^2 (Wang et al. window)
+    # Panel (b): Flagship 4-Node 3D+3D He at I=1.50e15 W/cm^2
     ax_b = fig.add_subplot(gs[0, 1])
     if c_150 is not None:
-        plot_campaign_panel(
-            ax_b, c_150,
-            r"\textbf{(b)}",
-            xmax=300.0,
-            enh_x=190.0,
-            enh_label=r"Factor $\mathbf{8.3\!\times\!10^4}$" "\n" r"over $V_{ee}\!=\!0$",
-        )
+        plot_campaign_panel(ax_b, c_150, r"\textbf{(b)}", xmax=300.0, enh_x=190.0, enh_label="")
     else:
         ax_b.text(0.5, 0.5, "Awaiting 4N 3D+3D He I=1.50e15 data", ha="center", va="center", transform=ax_b.transAxes)
-        ax_b.set_title(r"\textbf{(b)}", loc="left", fontsize=12.0)
+        ax_b.set_title(r"\textbf{(b)}", loc="left", fontsize=15.0, pad=54)
 
     # Panel (c): Live 1N -> 2N -> 4N (576 -> 2,304 cores) Strong Scaling: Single- vs Two-Transpose
     ax_c = fig.add_subplot(gs[1, 0])
     for key, col, mk, ls, lbl in [
-        ("nr480_52ch_2trans", C["blue"], "o", "--", r"52ch (Two-trans.)"),
-        ("nr480_52ch_1trans", C["blue"], "s", "-", r"52ch (Single-trans.)"),
-        ("nr320_88ch_2trans", C["red"], "^", "--", r"88ch (Two-trans.)"),
-        ("nr320_88ch_1trans", C["red"], "D", "-", r"88ch (Single-trans.)"),
+        ("nr480_52ch_2trans", C["blue"], "o", "--", r"52ch (2-tr.)"),
+        ("nr480_52ch_1trans", C["blue"], "s", "-", r"52ch (1-tr.)"),
+        ("nr320_88ch_2trans", C["red"], "^", "--", r"88ch (2-tr.)"),
+        ("nr320_88ch_1trans", C["red"], "D", "-", r"88ch (1-tr.)"),
     ]:
         dmap = scaling[key]
         if not dmap:
@@ -396,13 +364,13 @@ def main() -> int:
         xs = np.array([nn * 576 for nn in sorted(dmap.keys())], dtype=float)
         ys = np.array([(dmap[nn]["total_unknowns"] * dmap[nn]["real_steps"]) / (dmap[nn]["real_wall_ms"] * 1e6)
                        for nn in sorted(dmap.keys())], dtype=float)
-        ax_c.plot(xs, ys, marker=mk, ls=ls, color=col, lw=1.75, markersize=6.0, label=lbl)
+        ax_c.plot(xs, ys, marker=mk, ls=ls, color=col, lw=2.1, markersize=6.6, label=lbl)
 
     if 1 in scaling["nr480_52ch_2trans"]:
         d1 = scaling["nr480_52ch_2trans"][1]
         y1 = (d1["total_unknowns"] * d1["real_steps"]) / (d1["real_wall_ms"] * 1e6)
         xg = np.array([576.0, 1152.0, 2304.0])
-        ax_c.plot(xg, y1 * (xg / 576.0), ":", color=C["grey"], lw=1.2, label=r"Ideal linear (1N)")
+        ax_c.plot(xg, y1 * (xg / 576.0), ":", color=C["grey"], lw=1.55, label=r"Ideal (1N)")
 
     ax_c.set_xticks([576, 1152, 2304])
     ax_c.set_xticklabels([r"\shortstack{576\\(1N)}", r"\shortstack{1,152\\(2N)}", r"\shortstack{2,304\\(4N)}"])
@@ -410,20 +378,20 @@ def main() -> int:
     ax_c.set_ylabel(r"Throughput ($10^9$ grid-element steps / s)")
     ax_c.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=3,
                 frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-                fontsize=8.5, borderpad=0.26, handlelength=1.2, handletextpad=0.30, columnspacing=0.55)
-    ax_c.set_title(r"\textbf{(c)}", loc="left", fontsize=12.0, pad=44)
+                fontsize=10.0, borderpad=0.24, handlelength=1.10, handletextpad=0.25, columnspacing=0.45)
+    ax_c.set_title(r"\textbf{(c)}", loc="left", fontsize=15.0, pad=54)
 
     # Panel (d): Stacked Per-Phase Time Breakdown (ms/step)
     ax_d = fig.add_subplot(gs[1, 1])
     bars = []
     if 2 in scaling["nr480_52ch_2trans"]:
-        bars.append((r"\shortstack{2N\\Two-trans.}", scaling["nr480_52ch_2trans"][2]))
+        bars.append((r"\shortstack{2N\\Two-tr.}", scaling["nr480_52ch_2trans"][2]))
     if 2 in scaling["nr480_52ch_1trans"]:
-        bars.append((r"\shortstack{2N\\Single-trans.}", scaling["nr480_52ch_1trans"][2]))
+        bars.append((r"\shortstack{2N\\Single-tr.}", scaling["nr480_52ch_1trans"][2]))
     if 4 in scaling["nr480_52ch_2trans"]:
-        bars.append((r"\shortstack{4N\\Two-trans.}", scaling["nr480_52ch_2trans"][4]))
+        bars.append((r"\shortstack{4N\\Two-tr.}", scaling["nr480_52ch_2trans"][4]))
     if 4 in scaling["nr480_52ch_1trans"]:
-        bars.append((r"\shortstack{4N\\Single-trans.}", scaling["nr480_52ch_1trans"][4]))
+        bars.append((r"\shortstack{4N\\Single-tr.}", scaling["nr480_52ch_1trans"][4]))
 
     x_pos = np.arange(len(bars))
     w_bar = 0.54
@@ -433,32 +401,23 @@ def main() -> int:
     rad_v = np.array([(b[1]["wall_r1_ms"] + b[1]["wall_r2_ms"]) / b[1]["real_steps"] for b in bars])
     wall_v = np.array([b[1]["real_wall_ms"] / b[1]["real_steps"] for b in bars])
 
-    ax_d.bar(x_pos, tr_v, w_bar, color=C["red"], alpha=0.88, label=r"Global transpose")
-    ax_d.bar(x_pos, vee_v, w_bar, bottom=tr_v, color=C["blue"], alpha=0.88, label=r"$V_{ee}$ multipole Chebyshev")
-    ax_d.bar(x_pos, dip_v, w_bar, bottom=tr_v + vee_v, color=C["green"], alpha=0.88, label=r"Sparse Chebyshev dipole")
-    ax_d.bar(x_pos, rad_v, w_bar, bottom=tr_v + vee_v + dip_v, color=C["orange"], alpha=0.88, label=r"Radial Numerov ($r_1+r_2$)")
+    ax_d.bar(x_pos, tr_v, w_bar, color=C["orange"], alpha=0.90, label=r"Global transpose")
+    ax_d.bar(x_pos, vee_v, w_bar, bottom=tr_v, color=C["blue"], alpha=0.90, label=r"$V_{ee}$ Chebyshev")
+    ax_d.bar(x_pos, dip_v, w_bar, bottom=tr_v + vee_v, color=C["green"], alpha=0.90, label=r"Sparse dipole")
+    ax_d.bar(x_pos, rad_v, w_bar, bottom=tr_v + vee_v + dip_v, color=C["amber"], alpha=0.90, label=r"Radial Numerov")
     for i, tval in enumerate(wall_v):
-        ax_d.text(i, tval + 0.35, rf"{tval:.2f}\;ms", ha="center", va="bottom", fontsize=8.8)
-
-    if len(tr_v) >= 4:
-        ax_d.annotate(
-            r"$\mathbf{-49.5\%}$ transpose" "\n" rf"(${tr_v[2]:.2f}\to{tr_v[3]:.2f}\;\mathrm{{ms}}$)",
-            xy=(3.0, tr_v[3] * 0.65), xytext=(2.48, 17.6),
-            ha="center", va="center", fontsize=8.8, color=C["red"], zorder=8,
-            arrowprops=dict(arrowstyle="->", color=C["red"], lw=1.2, shrinkB=3),
-            bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#fca5a5", alpha=0.96),
-        )
+        ax_d.text(i, tval + 0.40, rf"{tval:.2f}", ha="center", va="bottom", fontsize=11.0)
 
     ax_d.set_xticks(x_pos)
     ax_d.set_xticklabels([b[0] for b in bars])
     ax_d.set_ylabel(r"Wall time per step (ms)")
-    ax_d.set_ylim(0, max(float(np.max(wall_v)) * 1.20, 10.0) if len(wall_v) else 25.0)
+    ax_d.set_ylim(0, max(float(np.max(wall_v)) * 1.18, 10.0) if len(wall_v) else 25.0)
     ax_d.legend(bbox_to_anchor=(0.5, 1.02), loc="lower center", ncol=2,
                 frameon=True, framealpha=0.98, facecolor="#fafafa", edgecolor="#d4d4d4",
-                fontsize=8.6, borderpad=0.30, handlelength=1.5, handletextpad=0.38, columnspacing=0.8)
-    ax_d.set_title(r"\textbf{(d)}", loc="left", fontsize=12.0, pad=44)
+                fontsize=10.2, borderpad=0.25, handlelength=1.30, handletextpad=0.30, columnspacing=0.55)
+    ax_d.set_title(r"\textbf{(d)}", loc="left", fontsize=15.0, pad=54)
 
-    fig.subplots_adjust(left=0.075, right=0.97, top=0.88, bottom=0.075)
+    fig.subplots_adjust(left=0.085, right=0.97, top=0.88, bottom=0.075)
     FIGS.mkdir(parents=True, exist_ok=True)
     pdf_p = FIGS / "fig11_live_3d_he_der_and_2304c_scaling.pdf"
     png_p = FIGS / "fig11_live_3d_he_der_and_2304c_scaling.png"
