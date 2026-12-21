@@ -2,7 +2,7 @@
 
 ![3D+3D Helium DER Live Hero](docs/assets/hero_3d_der_live.svg)
 
-**Exact full-dimensional (3D+3D) two-electron time-dependent Schrödinger equation (TDSE) solvers for correlated high-harmonic generation (HHG) and double-electron recombination (DER) in helium, scaling to 2,304 cores on the Shenzhen NSCCSZ LineShine supercomputer.** Without reduced-dimensionality or active-space approximations, the solver reproduces experimental $400\,\mathrm{nm}$ dual-cutoff HHG spectra reaching the $270\,\mathrm{eV}$ soft-x-ray water window, isolates a $10^4\text{--}10^5$-fold electron--electron correlation enhancement, and tracks real-time 3D two-electron von Neumann entanglement.
+**Exact full-dimensional (3D+3D) two-electron time-dependent Schrödinger equation (TDSE) solvers for correlated high-harmonic generation (HHG) and double-electron recombination (DER) in helium, scaling to 2,304 cores on the Shenzhen NSCCSZ LineShine supercomputer.** Without reduced-dimensionality or active-space approximations, the solver resolves correlated $400\,\mathrm{nm}$ dual-cutoff HHG spectra across $I = 0.90\text{--}2.00\times 10^{15}\,\mathrm{W/cm^2}$, isolates a $10^4\text{--}10^5$-fold electron--electron correlation enhancement, validates sub-cycle Gabor return arches against classical two-electron trajectories ($4.70\,U_p$, $5.55\,U_p$, $6.35\,U_p$), and quantifies 3D+3D vs. 1D+1D dimensionality effects.
 
 **Explore Visually:**
 [Interactive 3D Web Lab (EN)](docs/index.html) ([Live GitHub Pages](https://ruizhu1.github.io/lineshine-tdse/)) ·
@@ -14,13 +14,13 @@
 
 ## Key Physics & Computing Highlights
 
-| Measured 3D+3D DER Cutoff | Correlation Gain (vs. $V_{ee}=0$) | Mid-Pulse 3D Entanglement Surge | 4-Node LineShine Scaling |
+| Unified 3D+3D DER Cutoffs | Correlation Gain (vs. $V_{ee}=0$) | 3D vs. 1D DER Brightness | 4-Node LineShine Scaling |
 | :---: | :---: | :---: | :---: |
-| **`269.6 eV`** ($I = 2.0\times 10^{15}\,\mathrm{W/cm^2}$) | **`Factor 1.6×10⁴ – 1.7×10⁵`** | **`3.55-fold`** ($S_{\mathrm{vN}}: 0.060 \to 0.214$) | **`93.4% – 96.7%`** efficiency (`2,304` cores) |
+| **`159.6 – 312.6 eV`** ($I = 0.90\text{--}2.00\times 10^{15}\,\mathrm{W/cm^2}$) | **`Factor 1.5×10⁴ – 3.0×10⁵`** | **`11 – 123-fold`** brighter | **`93.6% – 99.1%`** efficiency (`2,304` cores) |
 
-- **Sparse $O(N_{\mathrm{chan}})$ Chebyshev Dipole Propagator**: Replaces $O(N_{\mathrm{chan}}^3)$ dense diagonalization for a $16.7\text{--}31.5$-fold dipole speedup at exact unitarity.
+- **Sparse $O(N_{\mathrm{chan}})$ Chebyshev Dipole Propagator**: Replaces $O(N_{\mathrm{chan}}^3)$ dense diagonalization for a $11.5\text{--}31.5$-fold dipole speedup at exact unitarity.
 - **Exchange-Symmetry Single-Transpose ADI**: Exploits exact two-electron exchange symmetry to cut global inter-node transpose communication in half ($-49.5\%$), delivering $1.42\times 10^9$ grid-element steps/s across 2,304 cores.
-- **Strict Convergence & Atomic Benchmarks**: Reproduces the Pekeris helium ground state within $0.015\%$ and converges 3D+3D DER cutoffs within $0.25\%\text{--}0.51\%$ up to $88$ coupled channels ($2.92\times 10^7$ complex wavefunction grid elements).
+- **Unified Cutoff Extraction & Convergence Checks**: Reproduces the Pekeris helium ground state within $0.015\%$ and documents radial/temporal ($\Delta r = 0.16 \to 0.128\,\mathrm{a.u.}$) and angular ($52 \to 88$ coupled channels, $2.92\times 10^7$ grid elements) convergence transparently.
 
 ---
 
@@ -43,10 +43,10 @@ Every figure in `paper/manuscript_apl_cp.tex` can be regenerated locally in seco
 
 | Paper Figure | Description | Instant Replot Command | Input Dataset(s) |
 | :--- | :--- | :--- | :--- |
-| **Fig. 1** (`fig9`) | 1D+1D DER benchmark, 3D+3D Pekeris convergence & sparse dipole scaling | `python3 scripts/run_natphot2026_der_study.py --replot-only` | `results/natphot2026/` |
-| **Fig. 2** (`fig11`) | Live 3D+3D He DER dissection ($V_{ee}=1$, $K_{\max}=0$, $V_{ee}=0$, 3D SAE) & 2,304-core scaling | `python3 scripts/plot_fig11_live_3d_he_and_sym1trans.py` | `results/lineshine_real/step3/`, `step3_3dhe_{clean,highI}/` |
-| **Fig. 3** (`fig12`) | 52→88-channel & fine-grid convergence, 3-intensity water-window scaling, 3D $S_{\mathrm{vN}}(t)$ & Gabor map | `python3 scripts/plot_fig12_3d_convergence_intensity_and_entanglement.py` | `results/lineshine_real/step3_3dhe_{clean,highI,I200,conv}/` |
-| **Fig. 4** (`fig10`) | Semiclassical Case I/II trajectories, 1D+1D intensity scaling & continuous $\lambda_{ee}$ correlation dial | `python3 scripts/run_day1_semiclassical_and_1d_scans.py --replot-only` | `results/day1_manuscript/`, `results/natphot2026/` |
+| **Fig. 1** (`fig1_methodology_benchmarks`) | 3D+3D Pekeris convergence, sparse $O(N_{\mathrm{chan}})$ dipole scaling & 2,304-core LineShine scaling | `python3 scripts/make_apl_cp_figures.py` | `results/natphot2026/`, `results/lineshine_real/` |
+| **Fig. 2** (`fig2_3d_der_dissection_convergence`) | Exact 3D+3D DER dissection ($V_{ee}=1$, $K_{\max}=0$, $V_{ee}=0$, 3D SAE) & multi-intensity convergence | `python3 scripts/make_apl_cp_figures.py` | `results/lineshine_real/step3_3dhe_{clean,highI,conv}/` |
+| **Fig. 3** (`fig3_cutoffs_and_gabor_3d`) | 3D intensity scaling, unified piecewise-linear cutoffs vs. 1D/experiment & high-res Gabor maps ($\sigma_t=1/(3\omega)$) | `python3 scripts/make_apl_cp_figures.py` | `results/lineshine_real/step3_3dhe_*/`, `results/day1_manuscript/` |
+| **Fig. 4** (`fig4_1d_dimensionality_and_dial`) | Matched-intensity 3D+3D vs. 1D+1D comparison, 1D controls ($I=2.25$) & continuous $\lambda_{ee}$ correlation dial | `python3 scripts/make_apl_cp_figures.py` | `results/lineshine_real/step3_3dhe_{highI,I200}/`, `results/day1_manuscript/`, `results/natphot2026/` |
 
 ---
 
@@ -59,11 +59,8 @@ make all
 # 2. Run the 13-test physical, MPI, checkpoint, and QED verification suite
 python3 tests/run_verification_suite.py
 
-# 3. Instantly regenerate all 4 manuscript figures from archived datasets
-python3 scripts/run_natphot2026_der_study.py --replot-only && \
-python3 scripts/plot_fig11_live_3d_he_and_sym1trans.py && \
-python3 scripts/plot_fig12_3d_convergence_intensity_and_entanglement.py && \
-python3 scripts/run_day1_semiclassical_and_1d_scans.py --replot-only
+# 3. Instantly regenerate all 4 manuscript figures + audited summary JSON
+python3 scripts/make_apl_cp_figures.py
 ```
 
 To compile the manuscript and run the deterministic manuscript/figure quality gate:
