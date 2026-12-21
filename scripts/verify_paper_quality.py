@@ -33,24 +33,24 @@ EXPECTED_DATA_AVAILABILITY = (
 
 PAPER_FIGURES: Sequence[Tuple[str, str, str]] = (
     (
-        "Fig. 1 (fig9)",
-        "scripts/run_natphot2026_der_study.py",
-        "figures/fig9_natphot2026_der_replication_and_vee_switch.pdf",
+        "Fig. 1 (benchmarks)",
+        "scripts/make_apl_cp_figures.py",
+        "figures/fig1_methodology_benchmarks.pdf",
     ),
     (
-        "Fig. 2 (fig11)",
-        "scripts/plot_fig11_live_3d_he_and_sym1trans.py",
-        "figures/fig11_live_3d_he_der_and_2304c_scaling.pdf",
+        "Fig. 2 (3D dissection)",
+        "scripts/make_apl_cp_figures.py",
+        "figures/fig2_3d_der_dissection_convergence.pdf",
     ),
     (
-        "Fig. 3 (fig12)",
-        "scripts/plot_fig12_3d_convergence_intensity_and_entanglement.py",
-        "figures/fig12_3d_convergence_scaling_entanglement_gabor.pdf",
+        "Fig. 3 (cutoffs/Gabor)",
+        "scripts/make_apl_cp_figures.py",
+        "figures/fig3_cutoffs_and_gabor_3d.pdf",
     ),
     (
-        "Fig. 4 (fig10)",
-        "scripts/run_day1_semiclassical_and_1d_scans.py",
-        "figures/fig10_day1_semiclassical_intensity_and_vee_dial.pdf",
+        "Fig. 4 (1D/dial)",
+        "scripts/make_apl_cp_figures.py",
+        "figures/fig4_1d_dimensionality_and_dial.pdf",
     ),
 )
 
@@ -75,6 +75,8 @@ TEX_FORBIDDEN_PATTERNS: Sequence[Tuple[str, re.Pattern[str]]] = (
     ("intra-NUMA", re.compile(r"\bintra[-\s]+NUMA\b", re.IGNORECASE)),
     ("MPI-IO", re.compile(r"\bMPI[-\s]+IO\b")),
     ("dB-unit", re.compile(r"\bdB\b")),
+    ("entanglement-removed", re.compile(r"\b(?:entanglement|von\s+Neumann|linear\s+entropy|reduced\s+density\s+matrix|Schmidt)\b|\\SvN\b|\\Slin\b|P_\{\\mathrm\{(?:BB|BI|II)\}\}", re.IGNORECASE)),
+    ("double-period-au", re.compile(r"\\au\s*\$?\.")),
     ("trailing-multiplier-x", re.compile(r"(?:[0-9\}])\s*(?:\\times|×)(?=\s*(?:\$|[\}\)\.,;]|$))")),
 )
 
@@ -99,8 +101,8 @@ REQUIRED_RCPARAMS_MIN_PT: Dict[str, float] = {
     "ytick.labelsize": 8.5,
     "legend.fontsize": 8.5,
 }
-MIN_LEGEND_OVERRIDE_PT = 8.5
-MIN_TICK_OVERRIDE_PT = 8.0
+MIN_LEGEND_OVERRIDE_PT = 9.0
+MIN_TICK_OVERRIDE_PT = 8.5
 
 
 @dataclass
@@ -291,13 +293,13 @@ def check_tex_citation_order(tex_path: Path) -> CheckResult:
     issues: List[str] = []
     if seen_fig != ["fig:fig1", "fig:fig2", "fig:fig3", "fig:fig4"]:
         issues.append(f"Whole-figure order {seen_fig} != ['fig:fig1'..'fig:fig4']")
-    if seen_tab != ["tab:convergence", "tab:scaling"]:
-        issues.append(f"Table order {seen_tab} != ['tab:convergence', 'tab:scaling']")
+    if seen_tab != ["tab:scaling", "tab:convergence", "tab:cutoffs"]:
+        issues.append(f"Table order {seen_tab} != ['tab:scaling', 'tab:convergence', 'tab:cutoffs']")
     for fk in ("fig:fig1", "fig:fig2", "fig:fig3", "fig:fig4"):
         if sub_seen.get(fk) != ["a", "b", "c", "d"]:
             issues.append(f"{fk} subpanel first-cite order {sub_seen.get(fk)} != ['a','b','c','d']")
     if not issues:
-        return CheckResult("Fig/Table cite order", True, "PASS", "Figs 1-4 (a-d) & Tables I-II strictly in order")
+        return CheckResult("Fig/Table cite order", True, "PASS", "Figs 1-4 (a-d) & Tables I-III strictly in order")
     return CheckResult("Fig/Table cite order", False, "FAIL", f"{len(issues)} order violation(s)", issues)
 
 
