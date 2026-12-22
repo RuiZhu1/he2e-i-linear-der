@@ -204,14 +204,15 @@ def extract_unified_cutoffs(ev: np.ndarray, sp: np.ndarray, E0: float, floor_thr
 
 
 def solve_exact_classical_8cyc(E0: float, n_cycles: int = 8) -> dict:
-    """Exact classical Newton trajectories x''(t) = -E(t) = +dA/dt on the exact
-    zero-displacement 8-cycle sin^2 vector potential A(t) = -(E0/w) sin^2(pi t/Tp) sin(w t)."""
+    """Exact classical Newton trajectories x''(t) = -E_z(t) on the exact
+    zero-area 8-cycle sin^2 electric-field pulse E_z(t) = E0 sin^2(pi t/Tp) cos(w t)."""
     Tp = n_cycles * T0_400
     dt = T0_400 / 280.0
     N = int(round(Tp / dt))
     t = np.arange(N + 1) * dt
-    f = np.sin(math.pi * t / Tp) ** 2
-    A = -(E0 / OMEGA_400) * f * np.sin(OMEGA_400 * t)
+    ez = E0 * (np.sin(math.pi * t / Tp) ** 2) * np.cos(OMEGA_400 * t)
+    A = np.zeros_like(t)
+    A[1:] = -np.cumsum(0.5 * (ez[:-1] + ez[1:]) * dt)
     Xint = np.zeros_like(t)
     Xint[1:] = np.cumsum(0.5 * (A[:-1] + A[1:]) * dt)
     Up_au = (E0 ** 2) / (4.0 * OMEGA_400 ** 2)
