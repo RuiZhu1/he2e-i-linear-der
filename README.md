@@ -1,12 +1,12 @@
-# lineshine-tdse
+# he2e-i-linear-der
 
 ![3D+3D Helium DER Live Hero](docs/assets/hero_3d_der_live.svg)
 
 **Exact full-dimensional (3D+3D) two-electron time-dependent Schrödinger equation (TDSE) solvers for correlated high-harmonic generation (HHG) and double-electron recombination (DER) in helium, scaling to 2,304 cores on the Shenzhen NSCCSZ LineShine supercomputer.** Without reduced-dimensionality or active-space approximations, the solver resolves correlated $400\,\mathrm{nm}$ dual-cutoff HHG spectra across $I = 0.90\text{--}2.00\times 10^{15}\,\mathrm{W/cm^2}$, isolates a $10^4\text{--}10^5$-fold electron--electron correlation enhancement, validates sub-cycle Gabor return arches against classical two-electron trajectories ($4.70\,U_p$, $5.55\,U_p$, $6.35\,U_p$), and quantifies 3D+3D vs. 1D+1D dimensionality effects.
 
 **Explore Visually:**
-[Interactive 3D Web Lab (EN)](docs/index.html) ([Live GitHub Pages](https://ruizhu1.github.io/lineshine-tdse/)) ·
-[交互式 3D 实验室 (中文)](docs/zh.html) ([在线版](https://ruizhu1.github.io/lineshine-tdse/zh.html)) ·
+[Interactive 3D Web Lab (EN)](docs/index.html) ([Live GitHub Pages](https://ruizhu1.github.io/he2e-i-linear-der/)) ·
+[交互式 3D 实验室 (中文)](docs/zh.html) ([在线版](https://ruizhu1.github.io/he2e-i-linear-der/zh.html)) ·
 [Visual Showcase (EN)](SHOWCASE_EN.md) ·
 [中文图文导览 (ZH)](SHOWCASE_ZH.md)
 

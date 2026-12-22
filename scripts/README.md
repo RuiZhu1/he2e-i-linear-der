@@ -1,6 +1,6 @@
 # Scripts Guide
 
-Active figure reproducers, NSCCSZ LineShine production launchers, and deterministic verification utilities for `lineshine-tdse`. Legacy pilot/trial scripts are preserved under [`archive/`](archive/).
+Active figure reproducers, NSCCSZ LineShine production launchers, and deterministic verification utilities for `he2e-i-linear-der`. Legacy pilot/trial scripts are preserved under [`archive/`](archive/).
 
 ---
 
