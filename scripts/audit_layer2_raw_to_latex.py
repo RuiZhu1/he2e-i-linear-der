@@ -417,6 +417,146 @@ def main():
     verify("Sec III C dial lam=0 N(Tp)", v_dial[0.0]["final_norm"], 0.9996, rel_tol=0.001)
     verify("Sec III C dial lam=1 N(Tp)", v_dial[1.0]["final_norm"], 0.2811, rel_tol=0.001)
 
+    print("\n=== PART 6: Quantum 2e-SFA Caustics, Dipole-Phase alpha_I, 1+1/1+3 Yield Ratios & Angular Wall ===")
+    def exact_2e_caustic(Up_ev: float, family: str) -> float:
+        r1, r2 = IP1_EV / Up_ev, IP2_EV / Up_ev
+        guesses = {
+            "1+1": (0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
+            "1+2": (0.35 + 0.50j, -math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
+            "1+3": (0.35 + 0.50j, -2.0 * math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
+        }
+        def f1(a1, ar):
+            k = -(np.cos(ar) - np.cos(a1)) / (ar - a1)
+            return 2.0 * (k - np.sin(a1)) ** 2 + r1
+        def f2(a2, ar):
+            k = -(np.cos(ar) - np.cos(a2)) / (ar - a2)
+            return 2.0 * (k - np.sin(a2)) ** 2 + r2
+        def om_of(a1, a2, ar):
+            k1 = -(np.cos(ar) - np.cos(a1)) / (ar - a1)
+            k2 = -(np.cos(ar) - np.cos(a2)) / (ar - a2)
+            return 2.0 * (k1 - np.sin(ar)) ** 2 + 2.0 * (k2 - np.sin(ar)) ** 2 + r1 + r2
+        def res(z):
+            a1, a2, ar = z
+            eps = 1e-6
+            M = np.zeros((3, 3), dtype=np.complex128)
+            M[0, 0] = (f1(a1 + eps, ar) - f1(a1 - eps, ar)) / (2.0 * eps)
+            M[0, 2] = (f1(a1, ar + eps) - f1(a1, ar - eps)) / (2.0 * eps)
+            M[1, 1] = (f2(a2 + eps, ar) - f2(a2 - eps, ar)) / (2.0 * eps)
+            M[1, 2] = (f2(a2, ar + eps) - f2(a2, ar - eps)) / (2.0 * eps)
+            M[2, 0] = (om_of(a1 + eps, a2, ar) - om_of(a1 - eps, a2, ar)) / (2.0 * eps)
+            M[2, 1] = (om_of(a1, a2 + eps, ar) - om_of(a1, a2 - eps, ar)) / (2.0 * eps)
+            M[2, 2] = (om_of(a1, a2, ar + eps) - om_of(a1, a2, ar - eps)) / (2.0 * eps)
+            return np.array([f1(a1, ar), f2(a2, ar), np.linalg.det(M)], dtype=np.complex128)
+        z = np.array(guesses[family], dtype=np.complex128)
+        for _ in range(40):
+            fv = res(z)
+            if np.max(np.abs(fv)) < 1e-11:
+                break
+            J = np.zeros((3, 3), dtype=np.complex128)
+            for j in range(3):
+                dz = np.zeros(3, dtype=np.complex128)
+                dz[j] = 1e-6
+                J[:, j] = (res(z + dz) - res(z - dz)) / 2e-6
+            z -= np.linalg.solve(J, fv)
+        return float(np.real(om_of(z[0], z[1], z[2])) * Up_ev)
+
+    for tag, Up_v, c13, c11 in [
+        ("I=0.90", Up09, 163.9, 183.8),
+        ("I=1.50", Up15, 214.3, 242.6),
+        ("I=2.00", Up20, 256.0, 290.8),
+    ]:
+        verify(f"Sec III B {tag} 2e-SFA 1+3 caustic (eV)", exact_2e_caustic(Up_v, "1+3"), c13, rel_tol=0.002)
+        verify(f"Sec III B {tag} 2e-SFA 1+1 caustic (eV)", exact_2e_caustic(Up_v, "1+1"), c11, rel_tol=0.002)
+
+    # Dipole-phase slopes alpha_I at I=2.00 (cross-checking 0.13-0.18 vs 0.45-0.58 x 1e-13 cm^2/W)
+    I_AU_WCM2 = 3.5094452e16
+    def sfa_alpha_1e13(Up_ev: float, om_ev: float, guess: tuple[complex, complex, complex]) -> float:
+        r1, r2 = IP1_EV / Up_ev, IP2_EV / Up_ev
+        om_up = om_ev / Up_ev
+        def F(z):
+            a1, a2, ar = z
+            k1 = -(np.cos(ar) - np.cos(a1)) / (ar - a1)
+            k2 = -(np.cos(ar) - np.cos(a2)) / (ar - a2)
+            return np.array([
+                2.0 * (k1 - np.sin(a1)) ** 2 + r1,
+                2.0 * (k2 - np.sin(a2)) ** 2 + r2,
+                2.0 * (k1 - np.sin(ar)) ** 2 + 2.0 * (k2 - np.sin(ar)) ** 2 + r1 + r2 - om_up,
+            ], dtype=np.complex128)
+        z = np.array(guess, dtype=np.complex128)
+        for _ in range(35):
+            fv = F(z)
+            if np.max(np.abs(fv)) < 1e-12:
+                break
+            J = np.zeros((3, 3), dtype=np.complex128)
+            for j in range(3):
+                dz = np.zeros(3, dtype=np.complex128)
+                dz[j] = 1e-7
+                J[:, j] = (F(z + dz) - F(z - dz)) / 2e-7
+            z -= np.linalg.solve(J, fv)
+        a1, a2, ar = z
+        def int_kin(a, b):
+            k = -(np.cos(b) - np.cos(a)) / (b - a)
+            return (2.0 * k * k + 1.0) * (b - a) + 4.0 * k * (np.cos(b) - np.cos(a)) - 0.5 * (np.sin(2.0 * b) - np.sin(2.0 * a))
+        dS_dUp = (int_kin(a1, ar) + int_kin(a2, ar)) / OMEGA_400
+        dUp_dI = 1.0 / (4.0 * OMEGA_400 * OMEGA_400 * I_AU_WCM2)
+        return float(np.real(dS_dUp) * dUp_dI * 1e13)
+
+    verify("Sec III B alpha_I 1+1 at 245 eV (1e-13)", sfa_alpha_1e13(Up20, 244.8, (0.45+0.55j, 0.35+0.85j, 3.8+0.0j)), 0.13, abs_tol=0.01, rel_tol=0.05)
+    verify("Sec III B alpha_I 1+1 at 269 eV (1e-13)", sfa_alpha_1e13(Up20, 268.7, (0.45+0.55j, 0.35+0.85j, 4.0+0.0j)), 0.18, abs_tol=0.01, rel_tol=0.05)
+    verify("Sec III B alpha_I 1+3 at 150 eV (1e-13)", sfa_alpha_1e13(Up20, 150.0, (0.45+0.55j, -2*math.pi+0.35+0.85j, 4.1+0.0j)), 0.45, abs_tol=0.01, rel_tol=0.05)
+    verify("Sec III B alpha_I 1+3 at 240 eV (1e-13)", sfa_alpha_1e13(Up20, 240.0, (0.45+0.55j, -2*math.pi+0.35+0.85j, 4.3+0.0j)), 0.58, abs_tol=0.01, rel_tol=0.05)
+
+    # S(1+1)/S(1+3) yield ratios across 1D and 3D + I=2.00 downward slope ratios
+    def smooth_env_at(cp: Path, col: str, E0: float, target_ev: float) -> float:
+        d = load_csv(cp)
+        ev, sp = hhg_hann2(d["t"], d[col])
+        Up = ((E0 ** 2) / (4.0 * OMEGA_400 ** 2)) * EV_PER_AU
+        ref = float(np.max(sp[(ev >= 10.0) & (ev <= IP1_EV + 3.17 * Up)]))
+        env = smooth_lin(ev, sp / ref, 2.0)
+        return float(env[int(np.argmin(np.abs(ev - target_ev)))])
+
+    for lbl_r, cp_r, col_r, E0_r, Up_r, c_rat in [
+        ("1D I=0.90",      DAY1  / "he1d_400nm_I090.csv",     "acc",   0.160000, Up09, 0.039),
+        ("1D I=1.50",      DAY1  / "he1d_400nm_I150.csv",     "acc",   0.206741, Up15, 0.012),
+        ("1D I=2.00",      DAY1  / "he1d_400nm_I200.csv",     "acc",   0.238724, Up20, 0.003),
+        ("3D 52ch I=0.90", CLEAN / "he3d_52ch_I090_full.csv", "acc_z", 0.160000, Up09, 0.14),
+        ("3D 88ch I=0.90", CONV  / "he3d_88ch_I090_full.csv", "acc_z", 0.160000, Up09, 0.19),
+        ("3D 52ch I=1.50", HIGHI / "he3d_52ch_I150_full.csv", "acc_z", 0.206741, Up15, 0.31),
+        ("3D 88ch I=1.50", CONV  / "he3d_88ch_I150_full.csv", "acc_z", 0.206741, Up15, 0.48),
+        ("3D 52ch I=2.00", I200  / "he3d_52ch_I200_full.csv", "acc_z", 0.238724, Up20, 0.47),
+    ]:
+        y11 = smooth_env_at(cp_r, col_r, E0_r, I0_EV + 6.35 * Up_r)
+        y13 = smooth_env_at(cp_r, col_r, E0_r, I0_EV + 5.55 * Up_r)
+        verify(f"Sec III B {lbl_r} S(1+1)/S(1+3)", y11 / y13, c_rat, abs_tol=0.008, rel_tol=0.04)
+
+    y20_12 = smooth_env_at(I200 / "he3d_52ch_I200_full.csv", "acc_z", 0.238724, I0_EV + 4.70 * Up20)
+    y20_13 = smooth_env_at(I200 / "he3d_52ch_I200_full.csv", "acc_z", 0.238724, I0_EV + 5.55 * Up20)
+    y20_c11 = smooth_env_at(I200 / "he3d_52ch_I200_full.csv", "acc_z", 0.238724, 290.8)
+    verify("Sec III B I=2.00 S(1+2)/S(291 eV) drop", y20_12 / y20_c11, 18.2, rel_tol=0.015)
+    verify("Sec III B I=2.00 S(1+3)/S(291 eV) drop", y20_13 / y20_c11, 6.7, rel_tol=0.015)
+
+    # Angular boundary channel_pops ratios (I=1.50 88ch l=5/l=4 and I=2.00 52ch l=4/l=3)
+    def top_single_wave_ratio(jp: Path) -> float:
+        j = load_json(jp)
+        lmax, Lmax = j["lmax"], j["Lmax"]
+        single = {l: 0.0 for l in range(1, lmax + 1)}
+        idx = 0
+        for L in range(Lmax + 1):
+            for l1 in range(lmax + 1):
+                for l2 in range(lmax + 1):
+                    if L < abs(l1 - l2) or L > l1 + l2 or ((l1 + l2 + L) & 1) != 0:
+                        continue
+                    if (l1 == 0 and l2 > 0) or (l2 == 0 and l1 > 0):
+                        single[max(l1, l2)] += j["channel_pops"][idx]
+                    idx += 1
+        return single[lmax] / single[lmax - 1]
+
+    r_150_88 = top_single_wave_ratio(CONV / "he3d_88ch_I150_full.json")
+    r_200_52 = top_single_wave_ratio(I200 / "he3d_52ch_I200_full.json")
+    verify("Sec III A I=1.50 88ch l=5/l=4 ratio", r_150_88, 0.08, abs_tol=0.005, rel_tol=0.05)
+    verify("Sec III A I=1.50 88ch l=4/l=5 decay factor", 1.0 / r_150_88, 12.3, rel_tol=0.01)
+    verify("Sec III A I=2.00 52ch l=4/l=3 ratio", r_200_52, 0.97, abs_tol=0.01, rel_tol=0.02)
+
     n_pass = sum(1 for c in checks if c[0] == "PASS")
     n_fail = sum(1 for c in checks if c[0] == "FAIL")
     print(f"\n=== PAPER 1 LAYER 2 SUMMARY: {n_pass}/{len(checks)} PASSED, {n_fail} FAILED ===")
