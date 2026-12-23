@@ -6,10 +6,10 @@ Cross-checks `src/qprop2e_core.cpp`, `include/numerov_linalg.hpp`, `src/qprop1e_
 `src/tdse2e_1d1d.cpp`, and `scripts/make_apl_cp_figures.py` against every equation and
 numerical claim in `paper/manuscript_apl_cp.tex`.
 
-Anti-OOM Protocol (14.8 GiB host, low swap):
-  - Verifies `/proc/meminfo` (`MemAvailable >= 1,800,000 kB`) before EVERY simulation.
-  - Wraps EVERY C++ binary invocation inside `flock -w 600 /tmp/he2e_sim.lock` and
-    `prlimit --as=2147483648` (2.0 GiB hard virtual address cap) with `--threads 6`
+Anti-OOM Protocol (14.8 GiB host, low swap, tightened per @mem-guard):
+  - Verifies `/proc/meminfo` (`MemAvailable >= 3,670,016 kB`, 3.50 GiB) before EVERY simulation.
+  - Wraps EVERY C++ binary invocation inside `flock -w 1800 /tmp/he2e_sim.lock` and
+    `prlimit --as=1610612736` (1.50 GiB hard virtual address cap) with `--threads 6`
     (`OMP_NUM_THREADS=6`).
   - Keeps all 3D+3D grids strictly to `N_chan * Nr^2 <= 2.2e5 << 1.2e6` and 1D+1D grids
     strictly to `Nx <= 401 <= 641`.
@@ -95,7 +95,7 @@ def check_mem_available_kb(require_kb: int = MIN_MEM_AVAILABLE_KB) -> int:
 
 
 def run_oom_safe_cpp(cmd: List[str], label: str) -> Dict[str, Any]:
-    """Execute a C++ solver binary inside flock + prlimit --as=2GiB with OMP_NUM_THREADS=6."""
+    """Execute a C++ solver binary inside flock + prlimit --as=1.50GiB with OMP_NUM_THREADS=6."""
     mem_before = check_mem_available_kb()
 
     # Enforce strict grid-size caps before launching
@@ -946,15 +946,14 @@ def suite_9_hann2_and_gabor_transforms() -> Dict[str, Any]:
 def suite_10_2e_sfa_caustics_and_alpha_I() -> Dict[str, Any]:
     print("[Suite 10] Complex 2e-SFA 3x3 Jacobian vs 5x5 Schur Hessian & finite-difference alpha_I...")
 
-    def solve_caustic_and_check_5x5(I_15: float, family: str) -> Dict[str, float]:
-        E0 = math.sqrt((I_15 * 1e15) / I_AU_WCM2)
+    def solve_caustic_and_check_5x5(E0: float, family: str) -> Dict[str, float]:
         Up_au = (E0 ** 2) / (4.0 * OMEGA_400 ** 2)
         Up_ev = Up_au * EV_PER_AU
         r1, r2 = IP1_EV / Up_ev, IP2_EV / Up_ev
         guesses = {
             "1+1": (0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
-            "1+2": (0.35 + 0.50j, -math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
-            "1+3": (0.35 + 0.50j, -2.0 * math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
+            "1+2": (-math.pi + 0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
+            "1+3": (-2.0 * math.pi + 0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
         }
 
         def k_st(a, b):
@@ -997,6 +996,10 @@ def suite_10_2e_sfa_caustics_and_alpha_I() -> Dict[str, Any]:
             z -= np.linalg.solve(J, fv)
 
         a1, a2, ar = z
+        if family in ("1+2", "1+3"):
+            assert float(np.real(a1)) < float(np.real(a2)) < float(np.real(ar)), (
+                f"Causal Dyson time-ordering violated for {family}: Re(z)={np.real(z)}"
+            )
         om_c_up = om_sp(a1, a2, ar)
         om_c_au = om_c_up * Up_au
 
@@ -1054,9 +1057,9 @@ def suite_10_2e_sfa_caustics_and_alpha_I() -> Dict[str, Any]:
         }
 
     caustics = {}
-    for I_15 in (0.90, 1.50, 2.00):
-        caustics[f"I{I_15:.2f}"] = {
-            fam: solve_caustic_and_check_5x5(I_15, fam) for fam in ("1+2", "1+3", "1+1")
+    for tag_i, E0_i in (("I0.90", 0.160000), ("I1.50", 0.206741), ("I2.00", 0.238724)):
+        caustics[tag_i] = {
+            fam: solve_caustic_and_check_5x5(E0_i, fam) for fam in ("1+2", "1+3", "1+1")
         }
 
     # Verify dipole-phase slope alpha_I = -d(Re Phi)/dI via direct centered finite difference in I!
@@ -1109,15 +1112,19 @@ def suite_10_2e_sfa_caustics_and_alpha_I() -> Dict[str, Any]:
         return Phi, alpha_ana_1e13, tuple(z)
 
     alpha_checks = []
-    I0_w = 2.00e15
+    I0_w = (0.238724 ** 2) * I_AU_WCM2
     dI_w = 1.0e11  # 0.005% perturbation for high-accuracy centered finite difference
     for lbl, om_ev, g0 in [
         ("1+1_245eV", 244.8, (0.45 + 0.55j, 0.35 + 0.85j, 3.8 + 0.0j)),
         ("1+1_269eV", 268.7, (0.45 + 0.55j, 0.35 + 0.85j, 4.0 + 0.0j)),
-        ("1+3_150eV", 150.0, (0.45 + 0.55j, -2 * math.pi + 0.35 + 0.85j, 4.1 + 0.0j)),
-        ("1+3_240eV", 240.0, (0.45 + 0.55j, -2 * math.pi + 0.35 + 0.85j, 4.3 + 0.0j)),
+        ("1+3_150eV", 150.0, (-2 * math.pi + 0.45 + 0.55j, 0.35 + 0.85j, 4.1 + 0.0j)),
+        ("1+3_240eV", 240.0, (-2 * math.pi + 0.45 + 0.55j, 0.35 + 0.85j, 4.3 + 0.0j)),
     ]:
         Phi0, a_ana, z0 = solve_phi_and_analytic_alpha(I0_w, om_ev, g0)
+        if lbl.startswith("1+3"):
+            assert float(np.real(z0[0])) < float(np.real(z0[1])) < float(np.real(z0[2])), (
+                f"Causal Dyson time-ordering violated for {lbl}: Re(z0)={np.real(z0)}"
+            )
         Phi_p, _, _ = solve_phi_and_analytic_alpha(I0_w + dI_w, om_ev, z0)
         Phi_m, _, _ = solve_phi_and_analytic_alpha(I0_w - dI_w, om_ev, z0)
         # alpha_I = -d(Re Phi)/dI in units of 10^-13 cm^2/W
@@ -1132,10 +1139,22 @@ def suite_10_2e_sfa_caustics_and_alpha_I() -> Dict[str, Any]:
             "rel_err_analytic_vs_fd": rel_err,
         })
 
+    # Verify exact simultaneous classical return maxima (zero bin dilation) for CW and 8-cycle sin^2 pulse
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from audit_layer2_raw_to_latex import solve_classical_cw_simultaneous, solve_classical_8cyc  # type: ignore
+    cw_sim = solve_classical_cw_simultaneous()
+    p8_sim = solve_classical_8cyc(0.238724, 8)
+    assert abs(cw_sim["ser"] - 3.1731) < 5e-4 and abs(cw_sim["c12"] - 4.6780) < 5e-4
+    assert abs(cw_sim["c13"] - 5.5292) < 5e-4 and abs(cw_sim["c11"] - 6.3463) < 5e-4
+    assert abs(p8_sim["ser"] - 3.1694) < 1e-3 and abs(p8_sim["c12"] - 4.7401) < 2e-3
+    assert abs(p8_sim["c13"] - 5.4056) < 2e-3 and abs(p8_sim["c11"] - 6.3388) < 2e-3
+
     return {
         "passed": True,
         "caustics_3x3_vs_5x5_schur_hessian": caustics,
         "dipole_phase_alpha_I_checks_at_I200": alpha_checks,
+        "classical_simultaneous_cw_Up": cw_sim,
+        "classical_simultaneous_8cyc_sin2_Up": p8_sim,
     }
 
 
