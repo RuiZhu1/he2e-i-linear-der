@@ -88,11 +88,11 @@ def configure_style() -> None:
         "mathtext.fontset": "stix",
         "pdf.fonttype": 42,
         "ps.fonttype": 42,
-        "axes.labelsize": 13.0,
-        "axes.titlesize": 13.0,
-        "xtick.labelsize": 11.5,
-        "ytick.labelsize": 11.5,
-        "legend.fontsize": 9.4,
+        "axes.labelsize": 13.8,
+        "axes.titlesize": 13.8,
+        "xtick.labelsize": 12.2,
+        "ytick.labelsize": 12.2,
+        "legend.fontsize": 10.0,
         "axes.linewidth": 1.0,
         "xtick.direction": "in",
         "ytick.direction": "in",
@@ -325,11 +325,11 @@ def gabor_map(t: np.ndarray, acc: np.ndarray, sigma_t: float, max_ev: float = 31
 
 
 def add_panel_letters(fig: plt.Figure, x1: float = 0.015, x2: float = 0.505,
-                      y1: float = 0.972, y2: float = 0.495) -> None:
-    fig.text(x1, y1, "(a)", fontsize=15.0, fontweight="bold", va="top", ha="left")
-    fig.text(x2, y1, "(b)", fontsize=15.0, fontweight="bold", va="top", ha="left")
-    fig.text(x1, y2, "(c)", fontsize=15.0, fontweight="bold", va="top", ha="left")
-    fig.text(x2, y2, "(d)", fontsize=15.0, fontweight="bold", va="top", ha="left")
+                      y1: float = 0.984, y2: float = 0.498) -> None:
+    fig.text(x1, y1, "(a)", fontsize=15.5, fontweight="bold", va="top", ha="left")
+    fig.text(x2, y1, "(b)", fontsize=15.5, fontweight="bold", va="top", ha="left")
+    fig.text(x1, y2, "(c)", fontsize=15.5, fontweight="bold", va="top", ha="left")
+    fig.text(x2, y2, "(d)", fontsize=15.5, fontweight="bold", va="top", ha="left")
 
 
 # ============================================================================
@@ -371,8 +371,8 @@ def make_fig1_methodology_benchmarks() -> Path:
                        label=r"$\Delta r$ sweep ($l_{\max}=3$, top)")
     ax_at.set_xlim(0.215, 0.065)  # decreasing dr left -> right matches refining l_max!
     ax_at.set_xticks([0.20, 0.16, 0.12, 0.08])
-    ax_at.set_xlabel(r"Radial spacing $\Delta r$ (a.u.)", color=C["orange"], fontsize=11.5, labelpad=4.0)
-    ax_at.tick_params(axis="x", colors=C["orange"], labelsize=10.5)
+    ax_at.set_xlabel(r"Radial spacing $\Delta r$ (a.u.)", color=C["orange"], fontsize=12.4, labelpad=4.0)
+    ax_at.tick_params(axis="x", colors=C["orange"], labelsize=11.4)
 
     def au_to_mev(e):
         return (np.asarray(e) - PEKERIS_AU) * EV_PER_AU * 1000.0
@@ -382,16 +382,16 @@ def make_fig1_methodology_benchmarks() -> Path:
 
     sec_ay = ax_a.secondary_yaxis("right", functions=(au_to_mev, mev_to_au))
     sec_ay.set_yticks([-300, 0, 300, 600])
-    sec_ay.set_ylabel(r"$\Delta E$ (meV)", color=C["slate"], fontsize=11.5, labelpad=3.5)
-    sec_ay.tick_params(axis="y", colors=C["slate"], labelsize=10.5, direction="in")
+    sec_ay.set_ylabel(r"$\Delta E$ (meV)", color=C["slate"], fontsize=12.4, labelpad=3.5)
+    sec_ay.tick_params(axis="y", colors=C["slate"], labelsize=11.4, direction="in")
 
     h_pek = ax_a.get_legend_handles_labels()[0][0]
     leg_a = ax_a.legend(
         [h_l, h_dr, h_pek],
         [r"$l_{\max}$ ($\Delta r=0.10$)", r"$\Delta r$ ($l_{\max}=3$, top)", r"Pekeris limit"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.22, 1.06, 0.24), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.45, handletextpad=0.28,
-        columnspacing=0.40, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
+        loc="lower left", bbox_to_anchor=(0.0, 1.24, 1.06, 0.24), mode="expand",
+        ncol=2, fontsize=10.0, handlelength=1.40, handletextpad=0.26,
+        columnspacing=0.36, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_a.get_frame().set_linewidth(0.85)
 
@@ -417,9 +417,9 @@ def make_fig1_methodology_benchmarks() -> Path:
     ax_b.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
 
     leg_b = ax_b.legend(
-        loc="lower left", bbox_to_anchor=(0.0, 1.22, 1.0, 0.24), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.40, handletextpad=0.26,
-        columnspacing=0.38, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
+        loc="lower left", bbox_to_anchor=(0.0, 1.24, 1.0, 0.24), mode="expand",
+        ncol=2, fontsize=10.0, handlelength=1.35, handletextpad=0.24,
+        columnspacing=0.34, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -454,8 +454,8 @@ def make_fig1_methodology_benchmarks() -> Path:
 
     leg_c = ax_c.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.24), mode="expand",
-        ncol=3, fontsize=9.0, handlelength=1.25, handletextpad=0.22,
-        columnspacing=0.30, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
+        ncol=3, fontsize=9.8, handlelength=1.20, handletextpad=0.20,
+        columnspacing=0.28, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_c.get_frame().set_linewidth(0.85)
 
@@ -481,7 +481,7 @@ def make_fig1_methodology_benchmarks() -> Path:
     ax_d.bar(x_pos, v_r12, bw, bottom=v_tr + v_ee + v_dp, color=C["teal"], alpha=0.90, label=r"Radial ADI sweeps")
 
     ax_d.set_xticks(x_pos)
-    ax_d.set_xticklabels([lbl for lbl, _, _ in bars_cfg], fontsize=10.5)
+    ax_d.set_xticklabels([lbl for lbl, _, _ in bars_cfg], fontsize=11.4)
     ax_d.set_ylim(0.0, 50.0)
     ax_d.set_xlabel(r"Node count and transpose scheme", labelpad=3.5)
     ax_d.set_ylabel(r"Time per step (ms)", labelpad=4.0)
@@ -490,12 +490,12 @@ def make_fig1_methodology_benchmarks() -> Path:
 
     leg_d = ax_d.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.24), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.40, handletextpad=0.28,
-        columnspacing=0.40, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
+        ncol=2, fontsize=10.0, handlelength=1.35, handletextpad=0.26,
+        columnspacing=0.36, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_d.get_frame().set_linewidth(0.85)
 
-    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.975, y2=0.495)
+    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.985, y2=0.498)
     pdf_p = FIGS / "fig1_methodology_benchmarks.pdf"
     png_p = FIGS / "fig1_methodology_benchmarks.png"
     fig.savefig(pdf_p)
@@ -509,10 +509,10 @@ def make_fig1_methodology_benchmarks() -> Path:
 # ============================================================================
 def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
     fig = plt.figure(figsize=(10.0, 8.40))
-    ax_a = fig.add_axes([0.095, 0.560, 0.380, 0.285])
-    ax_b = fig.add_axes([0.585, 0.560, 0.380, 0.285])
-    ax_c = fig.add_axes([0.095, 0.085, 0.380, 0.285])
-    ax_d = fig.add_axes([0.585, 0.085, 0.380, 0.285])
+    ax_a = fig.add_axes([0.095, 0.556, 0.380, 0.278])
+    ax_b = fig.add_axes([0.585, 0.556, 0.380, 0.278])
+    ax_c = fig.add_axes([0.095, 0.082, 0.380, 0.278])
+    ax_d = fig.add_axes([0.585, 0.082, 0.380, 0.278])
 
     def load_spec(path: Path, col: str = "acc_z"):
         d = load_csv(path)
@@ -563,10 +563,13 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
     ax_a.axvline(IP1_EV + 3.17 * Up_090, color=C["blue"], ls=":", lw=1.25, label=r"SER ($3.17U_p$)")
     ax_a.axvline(I0_EV + 5.55 * Up_090, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_p$)")
     style_ax(ax_a, (10.0, 220.0), xstep=50)
+    ax_a.text(0.968, 0.942, "$I = 0.90\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_a.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_a = ax_a.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_a.get_frame().set_linewidth(0.85)
 
@@ -582,10 +585,13 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
     ax_b.axvline(I0_EV + 5.55 * Up_150, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_p$)")
     ax_b.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_p$)")
     style_ax(ax_b, (10.0, 300.0), xstep=60)
+    ax_b.text(0.968, 0.942, "$I = 1.50\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_b.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_b = ax_b.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -598,10 +604,13 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
                   "-.", color=C["teal"], lw=1.75, zorder=4, label=r"52-ch ($\Delta r=0.128$)")
     ax_c.axvline(I0_EV + 5.55 * Up_090, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_p$)")
     style_ax(ax_c, (10.0, 220.0), xstep=50)
+    ax_c.text(0.968, 0.942, "$I = 0.90\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_c.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_c = ax_c.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
+        ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_c.get_frame().set_linewidth(0.85)
 
@@ -613,14 +622,17 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
     ax_d.axvline(I0_EV + 5.55 * Up_150, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_p$)")
     ax_d.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_p$)")
     style_ax(ax_d, (10.0, 300.0), xstep=60)
+    ax_d.text(0.968, 0.942, "$I = 1.50\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_d.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_d = ax_d.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
+        ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_d.get_frame().set_linewidth(0.85)
 
-    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.972, y2=0.495)
+    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.984, y2=0.498)
     pdf_p = FIGS / "fig2_3d_der_dissection_convergence.pdf"
     png_p = FIGS / "fig2_3d_der_dissection_convergence.png"
     fig.savefig(pdf_p)
@@ -647,12 +659,12 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
 # ============================================================================
 def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     fig = plt.figure(figsize=(10.0, 8.40))
-    ax_a = fig.add_axes([0.095, 0.560, 0.380, 0.285])
-    ax_b = fig.add_axes([0.585, 0.560, 0.380, 0.285])
-    ax_c = fig.add_axes([0.095, 0.085, 0.340, 0.285])
-    cax_c = fig.add_axes([0.443, 0.085, 0.015, 0.285])
-    ax_d = fig.add_axes([0.585, 0.085, 0.340, 0.285])
-    cax_d = fig.add_axes([0.933, 0.085, 0.015, 0.285])
+    ax_a = fig.add_axes([0.095, 0.556, 0.380, 0.278])
+    ax_b = fig.add_axes([0.585, 0.556, 0.380, 0.278])
+    ax_c = fig.add_axes([0.095, 0.082, 0.340, 0.278])
+    cax_c = fig.add_axes([0.443, 0.082, 0.015, 0.278])
+    ax_d = fig.add_axes([0.585, 0.082, 0.340, 0.278])
+    cax_d = fig.add_axes([0.933, 0.082, 0.015, 0.278])
 
     # ---- (a) 3D+3D three-intensity HHG spectra ----
     runs_3d = [
@@ -687,8 +699,8 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     ax_a.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
     leg_a = ax_a.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_a.get_frame().set_linewidth(0.85)
 
@@ -741,8 +753,8 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     ax_b.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
     leg_b = ax_b.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=3, fontsize=9.0, handlelength=1.15, handletextpad=0.20,
-        columnspacing=0.28, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        ncol=3, fontsize=9.6, handlelength=1.10, handletextpad=0.18,
+        columnspacing=0.24, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -775,18 +787,18 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
         ax_g.tick_params(top=True, right=False)
 
         cb = fig.colorbar(pcm, cax=cax_g)
-        cb.set_label(cb_lbl, fontsize=11.0, labelpad=2.5)
-        cb.ax.tick_params(labelsize=10.0)
+        cb.set_label(cb_lbl, fontsize=12.2, labelpad=2.5)
+        cb.ax.tick_params(labelsize=11.0)
 
         leg_g = ax_g.legend(
             handles=[h1, h2, h3, h4],
             loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.08, 0.25), mode="expand",
-            ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-            columnspacing=0.35, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
+            ncol=2, fontsize=10.0, handlelength=1.30, handletextpad=0.24,
+            columnspacing=0.30, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
         )
         leg_g.get_frame().set_linewidth(0.85)
 
-    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.972, y2=0.495)
+    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.984, y2=0.498)
     pdf_p = FIGS / "fig3_cutoffs_and_gabor_3d.pdf"
     png_p = FIGS / "fig3_cutoffs_and_gabor_3d.png"
     fig.savefig(pdf_p)
@@ -800,10 +812,10 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
 # ============================================================================
 def make_fig4_1d_and_dial() -> Tuple[Path, dict]:
     fig = plt.figure(figsize=(10.0, 8.40))
-    ax_a = fig.add_axes([0.095, 0.560, 0.380, 0.285])
-    ax_b = fig.add_axes([0.585, 0.560, 0.380, 0.285])
-    ax_c = fig.add_axes([0.095, 0.085, 0.380, 0.285])
-    ax_d = fig.add_axes([0.585, 0.085, 0.380, 0.285])
+    ax_a = fig.add_axes([0.095, 0.556, 0.380, 0.278])
+    ax_b = fig.add_axes([0.585, 0.556, 0.380, 0.278])
+    ax_c = fig.add_axes([0.095, 0.082, 0.380, 0.278])
+    ax_d = fig.add_axes([0.585, 0.082, 0.380, 0.278])
 
     def style_spec(ax, xlim, ylim=(1e-17, 10.0), xstep=60):
         ax.set_xlim(*xlim)
@@ -840,8 +852,8 @@ def make_fig4_1d_and_dial() -> Tuple[Path, dict]:
     style_spec(ax_a, (10.0, 355.0), xstep=70)
     leg_a = ax_a.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_a.get_frame().set_linewidth(0.85)
 
@@ -869,8 +881,8 @@ def make_fig4_1d_and_dial() -> Tuple[Path, dict]:
     style_spec(ax_b, (10.0, 340.0), xstep=60)
     leg_b = ax_b.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -898,8 +910,8 @@ def make_fig4_1d_and_dial() -> Tuple[Path, dict]:
     ax_c.set_yticks([1e-16, 1e-12, 1e-8, 1e-4])
     leg_c = ax_c.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=3, fontsize=9.0, handlelength=1.25, handletextpad=0.22,
-        columnspacing=0.30, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
+        ncol=3, fontsize=9.8, handlelength=1.20, handletextpad=0.20,
+        columnspacing=0.26, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_c.get_frame().set_linewidth(0.85)
 
@@ -922,12 +934,12 @@ def make_fig4_1d_and_dial() -> Tuple[Path, dict]:
     ax_d.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
     leg_d = ax_d.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.30, handletextpad=0.24,
-        columnspacing=0.30, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
+        ncol=2, fontsize=10.0, handlelength=1.25, handletextpad=0.22,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
     )
     leg_d.get_frame().set_linewidth(0.85)
 
-    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.972, y2=0.495)
+    add_panel_letters(fig, x1=0.015, x2=0.505, y1=0.984, y2=0.498)
     pdf_p = FIGS / "fig4_1d_dimensionality_and_dial.pdf"
     png_p = FIGS / "fig4_1d_dimensionality_and_dial.png"
     fig.savefig(pdf_p)

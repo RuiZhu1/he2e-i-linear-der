@@ -569,6 +569,17 @@ def main():
     verify("Red-Line: 1D - CW SER shift I=2.00 (eV)", c1d["1D I=2.00"]["ser_eV"] - (IP1_EV + 3.17 * Up20), 5.2, abs_tol=0.15, rel_tol=0.04)
     verify("Red-Line: CW - 3D(52ch) SER deficit I=2.00 (eV)", (IP1_EV + 3.17 * Up20) - c3d["I=2.00 52ch"][1]["ser_eV"], 8.6, abs_tol=0.15, rel_tol=0.03)
 
+    # Sec. II D CAP reflectivity, order sweep & Ehrenfest outer-zone floor audit
+    verify("Sec II D: 1/R_im^2 amplitude weight (R_im=45.92)", 1.0 / (45.92 ** 2), 4.7e-4, rel_tol=0.02)
+    verify("Sec II D: 1/R_im^4 power weight (R_im=45.92)", 1.0 / (45.92 ** 4), 2.3e-7, rel_tol=0.03)
+    cap_j = load_json(ROOT / "results" / "cap_3d_sensitivity_audit.json")["runs"]
+    verify("Sec II D CAP p=2 DER-band floor", cap_j["quad_p2_w40_v5p5"]["der_band_floor_mean"], 5.1e-10, rel_tol=0.02)
+    verify("Sec II D CAP p=3 DER-band floor", cap_j["cubic_p3_w40_v5p5"]["der_band_floor_mean"], 3.8e-13, rel_tol=0.02)
+    verify("Sec II D CAP p=4 DER-band floor", cap_j["base_p4_w40_v5p5"]["der_band_floor_mean"], 5.4e-16, rel_tol=0.02)
+    verify("Sec II D CAP p=4 L_im=32 DER-band floor", cap_j["w32_p4_v5p5"]["der_band_floor_mean"], 4.8e-16, rel_tol=0.02)
+    verify("Sec II D CAP p=4 Vmax=11 DER-band floor", cap_j["vmax2x_p4_w40_v11"]["der_band_floor_mean"], 2.2e-15, rel_tol=0.03)
+    verify("Sec II D CAP L_im=32 SER shift (%)", cap_j["w32_p4_v5p5"]["ser_rel_diff_pct"], 0.005, abs_tol=0.0005, rel_tol=0.05)
+
     n_pass = sum(1 for c in checks if c[0] == "PASS")
     n_fail = sum(1 for c in checks if c[0] == "FAIL")
     print(f"\n=== PAPER 1 LAYER 2 SUMMARY: {n_pass}/{len(checks)} PASSED, {n_fail} FAILED ===")

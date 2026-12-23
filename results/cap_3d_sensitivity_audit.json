@@ -1,0 +1,47 @@
+{
+  "description": "3D Tong-Lin SAE helium CAP order/strength/onset verification on exact I=1.50 production radial grid (Nr=576, dr=0.16, dt=0.010, L=25, 8-cycle 400 nm)",
+  "runs": {
+    "base_p4_w40_v5p5": {
+      "final_norm": 0.9024295416568765,
+      "ser_mean": 0.0783189415924692,
+      "der_band_floor_mean": 5.373143326703173e-16,
+      "der_band_floor_median": 3.035435907257037e-16,
+      "ser_rel_diff_pct": 0.0
+    },
+    "vmax2x_p4_w40_v11": {
+      "final_norm": 0.9019084150669372,
+      "ser_mean": 0.07832036020006945,
+      "der_band_floor_mean": 2.1576481652847344e-15,
+      "der_band_floor_median": 1.217082052428978e-15,
+      "ser_rel_diff_pct": 0.0018113212096667656
+    },
+    "w32_p4_v5p5": {
+      "final_norm": 0.9054877886620923,
+      "ser_mean": 0.07831500186950392,
+      "der_band_floor_mean": 4.794662184248098e-16,
+      "der_band_floor_median": 4.038878321406914e-16,
+      "ser_rel_diff_pct": 0.005030357771916266
+    },
+    "quad_p2_w40_v5p5": {
+      "final_norm": 0.8998006630045541,
+      "ser_mean": 0.07822915429795559,
+      "der_band_floor_mean": 5.082534979813265e-10,
+      "der_band_floor_median": 3.8638626082536995e-10,
+      "ser_rel_diff_pct": 0.1146431408391879
+    },
+    "cubic_p3_w40_v5p5": {
+      "final_norm": 0.9010157738652004,
+      "ser_mean": 0.07833325680352576,
+      "der_band_floor_mean": 3.8263933009528913e-13,
+      "der_band_floor_median": 2.4456066884458894e-13,
+      "ser_rel_diff_pct": 0.0182780956502845
+    },
+    "sextic_p6_w40_v5p5": {
+      "final_norm": 0.9051208591964697,
+      "ser_mean": 0.07831700823543883,
+      "der_band_floor_mean": 3.192311712555366e-20,
+      "der_band_floor_median": 2.2496696909853806e-21,
+      "ser_rel_diff_pct": 0.0024685688941422316
+    }
+  }
+}
