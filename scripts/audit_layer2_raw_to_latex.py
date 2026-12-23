@@ -202,6 +202,7 @@ def main():
     day1 = load_json(DAY1 / "day1_study_summary.json")
     verify("1D+1D full E0 (a.u.)", np_sum["natphot2026_1d_der"]["full_2e"]["imag_final_energy"], -2.90359, rel_tol=1e-4)
     verify("1D SAE E0 (a.u.)", np_sum["natphot2026_1d_der"]["sae_1e"]["imag_final_energy"], -0.90363, rel_tol=1e-4)
+    verify("1D SAE sigma (a.u.)", np_sum["natphot2026_1d_der"]["sae_1e"]["sae_sigma"], 0.7196, rel_tol=1e-3)
 
     l_sw = np_sum["he3d_gs_lmax_sweep"]
     dr_sw = np_sum["he3d_gs_dr_sweep"]
@@ -211,6 +212,7 @@ def main():
     verify("Fig 1a: lmax=5 dE (meV)", (l_sw[-1]["energy"] - PEKERIS_AU) * EV_PER_AU * 1000.0, 12.0, rel_tol=0.02)
     verify("Fig 1a: lmax=5 rel err (%)", 100.0 * abs(l_sw[-1]["energy"] - PEKERIS_AU) / abs(PEKERIS_AU), 0.015, rel_tol=0.03)
     verify("Fig 1a: dr=0.20 dE (meV)", (dr_sw[0]["energy"] - PEKERIS_AU) * EV_PER_AU * 1000.0, -297.0, rel_tol=0.005)
+    verify("Fig 1a: dr=0.16 dE (meV)", (dr_sw[1]["energy"] - PEKERIS_AU) * EV_PER_AU * 1000.0, -82.0, rel_tol=0.005)
 
     # Independent atomic checks (within 0.02%)
     verify("He+(1s) vs -2.0 Ha rel err (%)", 100.0 * abs(day1["extra_3d_benchmarks"]["he_plus_1s_energy"] - (-2.0)) / 2.0, 0.0019, abs_tol=0.02)
