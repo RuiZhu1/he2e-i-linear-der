@@ -260,6 +260,56 @@ def solve_exact_classical_8cyc(E0: float, n_cycles: int = 8) -> dict:
     }
 
 
+def exact_2e_sfa_caustic(Up_ev: float, family: str = "1+1") -> float:
+    """Exact monochromatic quantum 2e-SFA caustic Re(Omega_c) (in eV) where short and long
+    complex saddle-point trajectories coalesce (det J(f1, f2, Omega) = 0) for He."""
+    r1, r2 = IP1_EV / Up_ev, IP2_EV / Up_ev
+    guesses = {
+        "1+1": (0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
+        "1+2": (0.35 + 0.50j, -math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
+        "1+3": (0.35 + 0.50j, -2.0 * math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
+    }
+
+    def f1(a1, ar):
+        k = -(np.cos(ar) - np.cos(a1)) / (ar - a1)
+        return 2.0 * (k - np.sin(a1)) ** 2 + r1
+
+    def f2(a2, ar):
+        k = -(np.cos(ar) - np.cos(a2)) / (ar - a2)
+        return 2.0 * (k - np.sin(a2)) ** 2 + r2
+
+    def om_of(a1, a2, ar):
+        k1 = -(np.cos(ar) - np.cos(a1)) / (ar - a1)
+        k2 = -(np.cos(ar) - np.cos(a2)) / (ar - a2)
+        return 2.0 * (k1 - np.sin(ar)) ** 2 + 2.0 * (k2 - np.sin(ar)) ** 2 + r1 + r2
+
+    def res(z):
+        a1, a2, ar = z
+        eps = 1e-6
+        M = np.zeros((3, 3), dtype=np.complex128)
+        M[0, 0] = (f1(a1 + eps, ar) - f1(a1 - eps, ar)) / (2.0 * eps)
+        M[0, 2] = (f1(a1, ar + eps) - f1(a1, ar - eps)) / (2.0 * eps)
+        M[1, 1] = (f2(a2 + eps, ar) - f2(a2 - eps, ar)) / (2.0 * eps)
+        M[1, 2] = (f2(a2, ar + eps) - f2(a2, ar - eps)) / (2.0 * eps)
+        M[2, 0] = (om_of(a1 + eps, a2, ar) - om_of(a1 - eps, a2, ar)) / (2.0 * eps)
+        M[2, 1] = (om_of(a1, a2 + eps, ar) - om_of(a1, a2 - eps, ar)) / (2.0 * eps)
+        M[2, 2] = (om_of(a1, a2, ar + eps) - om_of(a1, a2, ar - eps)) / (2.0 * eps)
+        return np.array([f1(a1, ar), f2(a2, ar), np.linalg.det(M)], dtype=np.complex128)
+
+    z = np.array(guesses[family], dtype=np.complex128)
+    for _ in range(40):
+        fv = res(z)
+        if np.max(np.abs(fv)) < 1e-11:
+            break
+        J = np.zeros((3, 3), dtype=np.complex128)
+        for j in range(3):
+            dz = np.zeros(3, dtype=np.complex128)
+            dz[j] = 1e-6
+            J[:, j] = (res(z + dz) - res(z - dz)) / 2e-6
+        z -= np.linalg.solve(J, fv)
+    return float(np.real(om_of(z[0], z[1], z[2])) * Up_ev)
+
+
 def gabor_map(t: np.ndarray, acc: np.ndarray, sigma_t: float, max_ev: float = 310.0, n_t: int = 280):
     dt = float(t[1] - t[0])
     tc = np.linspace(t[0], t[-1], n_t)
@@ -622,8 +672,10 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
                       ls=ls, color=col, lw=1.9, label=lbl)
         if "88-ch" not in lbl:
             ax_a.axvline(I0_EV + 5.55 * Up, color=col, ls=":", lw=1.2, alpha=0.85)
-    # Add clean single legend entry explaining dotted vertical 5.55 Up markers
+            ax_a.axvline(exact_2e_sfa_caustic(Up, "1+1"), color=col, ls="-.", lw=1.15, alpha=0.75)
+    # Add clean legend entries explaining dotted 1+3 and dash-dot quantum 1+1 SFA markers
     ax_a.plot([], [], ":", color=C["slate"], lw=1.3, label=r"$I_0+5.55U_p$ ($1+3$)")
+    ax_a.plot([], [], "-.", color=C["slate"], lw=1.25, label=r"Quantum $1+1$ (SFA)")
     ax_a.set_xlim(10.0, 360.0)
     ax_a.set_ylim(1e-16, 10.0)
     ax_a.xaxis.set_major_locator(mticker.MultipleLocator(70))
@@ -640,19 +692,21 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     )
     leg_a.get_frame().set_linewidth(0.85)
 
-    # ---- (b) Unified SER vs DER cutoffs (3D+3D, 1D+1D, Exp., Classical 4.70/5.55/6.35) ----
-    ser_grid = np.linspace(55.0, 175.0, 200)
+    # ---- (b) Unified SER vs DER cutoffs (3D+3D, 1D+1D, Exp., Classical + Quantum 1+1 SFA) ----
+    ser_grid = np.linspace(55.0, 175.0, 48)
     up_grid = (ser_grid - IP1_EV) / 3.173
-    ax_b.plot(ser_grid, I0_EV + 4.70 * up_grid, "--", color=C["green"], lw=1.45, label=r"$I_0+4.70U_p$ ($1+2$)")
-    ax_b.plot(ser_grid, I0_EV + 5.55 * up_grid, "-", color=C["orange"], lw=1.75, label=r"$I_0+5.55U_p$ ($1+3$)")
-    ax_b.plot(ser_grid, I0_EV + 6.35 * up_grid, "-.", color=C["purple"], lw=1.45, label=r"$I_0+6.35U_p$ ($1+1$)")
+    sfa11_grid = np.array([exact_2e_sfa_caustic(float(u), "1+1") for u in up_grid])
+    ax_b.plot(ser_grid, I0_EV + 4.70 * up_grid, "--", color=C["green"], lw=1.45, label=r"$1+2$ ($4.70U_p$)")
+    ax_b.plot(ser_grid, I0_EV + 5.55 * up_grid, "-", color=C["orange"], lw=1.75, label=r"$1+3$ ($5.55U_p$)")
+    ax_b.plot(ser_grid, I0_EV + 6.35 * up_grid, "-.", color=C["purple"], lw=1.45, label=r"$1+1$ ($6.35U_p$)")
+    ax_b.plot(ser_grid, sfa11_grid, ":", color=C["magenta"], lw=1.95, zorder=4, label=r"SFA $1+1$")
 
     # Wang et al. Nature Photonics 2026 Fig. 3c / Fig. S8 experimental SER vs DER points
     exp_ser = np.array([110.0, 120.0, 140.0])
     exp_der = np.array([210.0, 250.0, 280.0])
     exp_err = np.array([8.0, 8.0, 8.0])
     ax_b.errorbar(exp_ser, exp_der, yerr=exp_err, fmt="^", color=C["black"], ms=6.2,
-                  capsize=2.8, elinewidth=1.2, zorder=6, label="Exp. (Wang et al.)")
+                  capsize=2.8, elinewidth=1.2, zorder=6, label="Wang et al.")
 
     # 1D+1D unified cutoffs (plotted vs classical SER = Ip1 + 3.17 Up so intensities align directly!)
     d1_keys = ["1D_I090", "1D_I150", "1D_I200", "1D_I225", "1D_I300"]
@@ -660,15 +714,22 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     y1 = [cut_table[k]["der_eV"] for k in d1_keys]
     e1 = [cut_table[k]["der_unc_eV"] for k in d1_keys]
     ax_b.errorbar(x1, y1, yerr=e1, fmt="s", color=C["red"], mfc="white", mew=1.5, ms=5.8,
-                  capsize=2.6, elinewidth=1.2, zorder=5, label=r"1D+1D TDSE")
+                  capsize=2.6, elinewidth=1.2, zorder=5, label=r"1D+1D")
 
-    # 3D+3D unified cutoffs (52-ch at 0.90, 1.50, 2.00 + 88-ch at 0.90, 1.50)
+    # 3D+3D unified cutoffs: 52-ch (0.90, 1.50, 2.00) and converged 88-ch (0.90, 1.50)
     d3_keys = ["3D_52ch_I090", "3D_52ch_I150", "3D_52ch_I200"]
     x3 = [IP1_EV + 3.173 * cut_table[k]["Up_eV"] for k in d3_keys]
     y3 = [cut_table[k]["der_eV"] for k in d3_keys]
     e3 = [cut_table[k]["der_unc_eV"] for k in d3_keys]
-    ax_b.errorbar(x3, y3, yerr=e3, fmt="o", color=C["navy"], ms=6.4,
-                  capsize=2.8, elinewidth=1.3, zorder=7, label=r"3D+3D TDSE")
+    ax_b.errorbar(x3, y3, yerr=e3, fmt="o", color=C["navy"], ms=6.0,
+                  capsize=2.8, elinewidth=1.25, zorder=7, label=r"3D (52-ch)")
+
+    d3_88_keys = ["3D_88ch_I090", "3D_88ch_I150"]
+    x3_88 = [IP1_EV + 3.173 * cut_table[k]["Up_eV"] for k in d3_88_keys]
+    y3_88 = [cut_table[k]["der_eV"] for k in d3_88_keys]
+    e3_88 = [cut_table[k]["der_unc_eV"] for k in d3_88_keys]
+    ax_b.errorbar(x3_88, y3_88, yerr=e3_88, fmt="D", color=C["teal"], mec=C["black"], mew=0.8, ms=6.2,
+                  capsize=2.6, elinewidth=1.25, zorder=8, label=r"3D (88-ch)")
 
     ax_b.set_xlim(60.0, 174.0)
     ax_b.set_ylim(130.0, 345.0)
@@ -680,8 +741,8 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     ax_b.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
     leg_b = ax_b.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
-        ncol=2, fontsize=9.0, handlelength=1.35, handletextpad=0.25,
-        columnspacing=0.35, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
+        ncol=3, fontsize=9.0, handlelength=1.15, handletextpad=0.20,
+        columnspacing=0.28, borderpad=0.24, labelspacing=0.16, **LEGEND_STYLE,
     )
     leg_b.get_frame().set_linewidth(0.85)
 
@@ -926,8 +987,19 @@ def main() -> int:
     p3 = make_fig3_cutoffs_and_gabor(cut_table)
     p4, dial_stats = make_fig4_1d_and_dial()
 
+    sfa_caustics = {}
+    for tag_i, E0_i in [("I090", 0.160000), ("I150", 0.206741), ("I200", 0.238724)]:
+        Up_i = ((E0_i ** 2) / (4.0 * OMEGA_400 ** 2)) * EV_PER_AU
+        sfa_caustics[tag_i] = {
+            "Up_eV": Up_i,
+            "1+2_eV": exact_2e_sfa_caustic(Up_i, "1+2"),
+            "1+3_eV": exact_2e_sfa_caustic(Up_i, "1+3"),
+            "1+1_eV": exact_2e_sfa_caustic(Up_i, "1+1"),
+        }
+
     summary = {
         "cutoffs_unified": cut_table,
+        "quantum_2e_sfa_caustics_eV": sfa_caustics,
         "dissection_ratios_4p3_to_5p6_Up": f2_stats,
         "dial_1d_I225": dial_stats,
         "gabor_sigma_t_au": 1.0 / (3.0 * OMEGA_400),
