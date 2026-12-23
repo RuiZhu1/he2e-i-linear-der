@@ -557,6 +557,18 @@ def main():
     verify("Sec III A I=1.50 88ch l=4/l=5 decay factor", 1.0 / r_150_88, 12.3, rel_tol=0.01)
     verify("Sec III A I=2.00 52ch l=4/l=3 ratio", r_200_52, 0.97, abs_tol=0.01, rel_tol=0.02)
 
+    # Physical Red-Line Gates: Kmax=0 ionization factor & 1D vs 3D SER attribution consistency
+    ion_09_f = 1.0 - j09_f["final_norm"]
+    ion_09_k = 1.0 - j09_k["final_norm"]
+    verify("Red-Line: I=0.90 Full ionization (%)", 100.0 * ion_09_f, 2.49, rel_tol=0.01)
+    verify("Red-Line: I=0.90 Kmax=0 ionization (%)", 100.0 * ion_09_k, 3.53, rel_tol=0.01)
+    verify("Red-Line: I=0.90 Kmax=0/Full ionization ratio", ion_09_k / ion_09_f, 1.42, rel_tol=0.01)
+    verify("Red-Line: 1D - 3D(88ch) SER gap I=0.90 (eV)", c1d["1D I=0.90"]["ser_eV"] - c3d["I=0.90 88ch"][1]["ser_eV"], 3.6, abs_tol=0.15, rel_tol=0.05)
+    verify("Red-Line: 1D - 3D(88ch) SER gap I=1.50 (eV)", c1d["1D I=1.50"]["ser_eV"] - c3d["I=1.50 88ch"][1]["ser_eV"], 8.2, abs_tol=0.15, rel_tol=0.03)
+    verify("Red-Line: 1D - 3D(52ch) SER gap I=2.00 (eV)", c1d["1D I=2.00"]["ser_eV"] - c3d["I=2.00 52ch"][1]["ser_eV"], 13.8, abs_tol=0.15, rel_tol=0.02)
+    verify("Red-Line: 1D - CW SER shift I=2.00 (eV)", c1d["1D I=2.00"]["ser_eV"] - (IP1_EV + 3.17 * Up20), 5.2, abs_tol=0.15, rel_tol=0.04)
+    verify("Red-Line: CW - 3D(52ch) SER deficit I=2.00 (eV)", (IP1_EV + 3.17 * Up20) - c3d["I=2.00 52ch"][1]["ser_eV"], 8.6, abs_tol=0.15, rel_tol=0.03)
+
     n_pass = sum(1 for c in checks if c[0] == "PASS")
     n_fail = sum(1 for c in checks if c[0] == "FAIL")
     print(f"\n=== PAPER 1 LAYER 2 SUMMARY: {n_pass}/{len(checks)} PASSED, {n_fail} FAILED ===")
