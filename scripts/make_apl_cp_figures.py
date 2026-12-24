@@ -597,6 +597,9 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
     ax_a.axvline(IP1_EV + 3.17 * Up_090, color=C["blue"], ls=":", lw=1.25, label=r"SER ($3.17U_{\mathrm{p}}$)")
     ax_a.axvline(I0_EV + 5.55 * Up_090, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
     style_ax(ax_a, (10.0, 220.0), xstep=50)
+    ax_a.text(0.968, 0.942, "$I = 0.90\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_a.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_a = ax_a.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
         ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
@@ -616,6 +619,9 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
     ax_b.axvline(I0_EV + 5.55 * Up_150, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
     ax_b.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_{\mathrm{p}}$)")
     style_ax(ax_b, (10.0, 300.0), xstep=60)
+    ax_b.text(0.968, 0.942, "$I = 1.50\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_b.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_b = ax_b.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
         ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
@@ -632,6 +638,9 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
                   "-.", color=C["teal"], lw=1.75, zorder=4, label=r"52-ch ($\Delta r=0.128$)")
     ax_c.axvline(I0_EV + 5.55 * Up_090, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
     style_ax(ax_c, (10.0, 220.0), xstep=50)
+    ax_c.text(0.968, 0.942, "$I = 0.90\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_c.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_c = ax_c.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
         ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
@@ -647,6 +656,9 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
     ax_d.axvline(I0_EV + 5.55 * Up_150, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
     ax_d.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_{\mathrm{p}}$)")
     style_ax(ax_d, (10.0, 300.0), xstep=60)
+    ax_d.text(0.968, 0.942, "$I = 1.50\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
+              transform=ax_d.transAxes, ha="right", va="top", fontsize=10.5,
+              color=C["black"], linespacing=1.12)
     leg_d = ax_d.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
         ncol=2, fontsize=9.8, handlelength=1.25, handletextpad=0.22,
