@@ -10,7 +10,7 @@ Generates all 4 section-aligned, Global-Rule-compliant, zero-entanglement figure
   - figures/fig3_cutoffs_and_gabor_3d.{pdf,png}          (Sec. III B: 3D scaling, unified cutoffs, Gabor)
   - figures/fig4_1d_dimensionality_and_dial.{pdf,png}    (Sec. III C: 3D vs 1D & continuous lambda_ee dial)
 and exports all audited numbers to:
-  - results/apl_cp_unified_summary.json
+  - results/swarm_audit/apl_cp_unified_summary.json
 
 Design standards:
   - Compact 10.0 x 8.40 in 2-column print canvases with large fonts (panels 15 pt, labels 13 pt,
@@ -204,55 +204,86 @@ def extract_unified_cutoffs(ev: np.ndarray, sp: np.ndarray, E0: float, floor_thr
 
 
 def solve_exact_classical_8cyc(E0: float, n_cycles: int = 8) -> dict:
-    """Exact classical Newton trajectories x''(t) = -E_z(t) on the exact
-    zero-area 8-cycle sin^2 electric-field pulse E_z(t) = E0 sin^2(pi t/Tp) cos(w t)."""
+    """Exact simultaneous classical Newton trajectories x''(t) = -E_z(t) on the exact
+    zero-area 8-cycle sin^2 electric-field pulse E_z(t) = E0 sin^2(pi t/Tp) cos(w t),
+    using analytic antiderivatives A_z(t), X(t) and continuous branch interpolation
+    onto a common return-time grid (zero bin dilation)."""
     Tp = n_cycles * T0_400
-    dt = T0_400 / 280.0
-    N = int(round(Tp / dt))
-    t = np.arange(N + 1) * dt
-    ez = E0 * (np.sin(math.pi * t / Tp) ** 2) * np.cos(OMEGA_400 * t)
-    A = np.zeros_like(t)
-    A[1:] = -np.cumsum(0.5 * (ez[:-1] + ez[1:]) * dt)
-    Xint = np.zeros_like(t)
-    Xint[1:] = np.cumsum(0.5 * (A[:-1] + A[1:]) * dt)
-    Up_au = (E0 ** 2) / (4.0 * OMEGA_400 ** 2)
+    w = OMEGA_400
+    dw = 2.0 * math.pi / Tp
+    wp, wm = w + dw, w - dw
+
+    def Az(tt):
+        return -E0 * (
+            0.5 * np.sin(w * tt) / w
+            - 0.25 * np.sin(wp * tt) / wp
+            - 0.25 * np.sin(wm * tt) / wm
+        )
+
+    def Xint(tt):
+        return E0 * (
+            0.5 * (np.cos(w * tt) - 1.0) / (w * w)
+            - 0.25 * (np.cos(wp * tt) - 1.0) / (wp * wp)
+            - 0.25 * (np.cos(wm * tt) - 1.0) / (wm * wm)
+        )
+
+    N = n_cycles * 800
+    dt = Tp / N
+    t = np.linspace(0.0, Tp, N + 1)
+    A_g = Az(t)
+    X_g = Xint(t)
+    Up_au = (E0 ** 2) / (4.0 * w ** 2)
 
     ret = {1: np.zeros(N + 1), 2: np.zeros(N + 1), 3: np.zeros(N + 1)}
-    for i in range(2, N - 10, 1):
-        ti, Ai, Xi = t[i], A[i], Xint[i]
-        x = (Xint[i:] - Xi) - Ai * (t[i:] - ti)
-        v = A[i:] - Ai
-        if len(x) < 12:
-            continue
-        xs = x[8:]
-        cross = np.where((xs[:-1] * xs[1:] <= 0.0) & (np.abs(xs[:-1] - xs[1:]) > 1e-12))[0]
+    prev_tr = {1: None, 2: None, 3: None}
+    prev_ek = {1: None, 2: None, 3: None}
+    min_skip = max(8, int(round(0.04 * T0_400 / dt)))
+    max_jump = 0.08 * T0_400
+
+    for ib in range(1, N - min_skip - 3):
+        i_start = ib + min_skip
+        tb, Ab, Xb = t[ib], A_g[ib], X_g[ib]
+        xs = (X_g[i_start:] - Xb) - Ab * (t[i_start:] - tb)
+        cross = np.where((xs[:-1] * xs[1:] <= 0.0) & (np.abs(xs[:-1] - xs[1:]) > 1e-14))[0]
+        found = {}
         for ord_idx, k in enumerate(cross[:3], start=1):
-            kr = 8 + k
-            frac = abs(x[kr]) / (abs(x[kr]) + abs(x[kr + 1]))
-            tr = t[i + kr] + frac * dt
-            vr = v[kr] + frac * (v[kr + 1] - v[kr])
-            ek = 0.5 * vr * vr
-            jb = min(N, int(round(tr / dt)))
-            if ek > ret[ord_idx][jb]:
-                ret[ord_idx][jb] = ek
+            ig = i_start + k
+            tr = float(t[ig] + (abs(xs[k]) / (abs(xs[k]) + abs(xs[k + 1]))) * dt)
+            for _ in range(4):
+                fx = float((Xint(tr) - Xb) - Ab * (tr - tb))
+                dfx = float(Az(tr) - Ab)
+                if abs(dfx) > 1e-14:
+                    tr -= fx / dfx
+            if tr < tb or tr > Tp:
+                continue
+            vr = float(Az(tr) - Ab)
+            found[ord_idx] = (tr, 0.5 * vr * vr)
+        for o in (1, 2, 3):
+            if o in found:
+                tr, ek = found[o]
+                if prev_tr[o] is not None and abs(tr - prev_tr[o]) < max_jump:
+                    r0, r1 = (prev_tr[o], tr) if prev_tr[o] <= tr else (tr, prev_tr[o])
+                    e0, e1 = (prev_ek[o], ek) if prev_tr[o] <= tr else (ek, prev_ek[o])
+                    j0 = int(math.ceil(r0 / dt))
+                    j1 = int(math.floor(r1 / dt))
+                    if 0 <= j0 <= j1 <= N:
+                        tg = t[j0:j1 + 1]
+                        vals = e0 + (e1 - e0) * (tg - r0) / max(r1 - r0, 1e-15)
+                        ret[o][j0:j1 + 1] = np.maximum(ret[o][j0:j1 + 1], vals)
+                prev_tr[o], prev_ek[o] = tr, ek
+            else:
+                prev_tr[o], prev_ek[o] = None, None
 
-    def smax(a: np.ndarray, rad: int = 2) -> np.ndarray:
-        o = a.copy()
-        for s in range(1, rad + 1):
-            o[s:] = np.maximum(o[s:], a[:-s])
-            o[:-s] = np.maximum(o[:-s], a[s:])
-        return o
-
-    e1, e2, e3 = smax(ret[1]), smax(ret[2]), smax(ret[3])
-    c11 = np.where(e1 > 1e-6, 2.0 * e1, 0.0)
-    c12 = np.where((e1 > 1e-6) & (e2 > 1e-6), e1 + e2, 0.0)
-    c13 = np.where((e1 > 1e-6) & (e3 > 1e-6), e1 + e3, 0.0)
+    e1, e2, e3 = ret[1], ret[2], ret[3]
+    c11 = np.where(e1 > 1e-8, 2.0 * e1, 0.0)
+    c12 = np.where((e1 > 1e-8) & (e2 > 1e-8), e1 + e2, 0.0)
+    c13 = np.where((e1 > 1e-8) & (e3 > 1e-8), e1 + e3, 0.0)
     return {
         "t_cyc": t / T0_400,
-        "he_ser_eV": np.where(e1 > 1e-6, IP1_EV + e1 * EV_PER_AU, np.nan),
-        "der_12_eV": np.where(c12 > 1e-6, I0_EV + c12 * EV_PER_AU, np.nan),
-        "der_13_eV": np.where(c13 > 1e-6, I0_EV + c13 * EV_PER_AU, np.nan),
-        "der_11_eV": np.where(c11 > 1e-6, I0_EV + c11 * EV_PER_AU, np.nan),
+        "he_ser_eV": np.where(e1 > 1e-8, IP1_EV + e1 * EV_PER_AU, np.nan),
+        "der_12_eV": np.where(c12 > 1e-8, I0_EV + c12 * EV_PER_AU, np.nan),
+        "der_13_eV": np.where(c13 > 1e-8, I0_EV + c13 * EV_PER_AU, np.nan),
+        "der_11_eV": np.where(c11 > 1e-8, I0_EV + c11 * EV_PER_AU, np.nan),
         "max_ser_Up": float(np.max(e1) / Up_au),
         "max_12_Up": float(np.max(c12) / Up_au),
         "max_13_Up": float(np.max(c13) / Up_au),
@@ -261,13 +292,14 @@ def solve_exact_classical_8cyc(E0: float, n_cycles: int = 8) -> dict:
 
 
 def exact_2e_sfa_caustic(Up_ev: float, family: str = "1+1") -> float:
-    """Exact monochromatic quantum 2e-SFA caustic Re(Omega_c) (in eV) where short and long
-    complex saddle-point trajectories coalesce (det J(f1, f2, Omega) = 0) for He."""
+    """Exact time-ordered monochromatic quantum 2e-SFA caustic Re(Omega_c) (in eV) where
+    short and long complex saddle-point trajectories coalesce (det J(f1, f2, Omega) = 0)
+    for He, assigning Ip^(1) to the earlier-born electron and Ip^(2) to the later-born electron."""
     r1, r2 = IP1_EV / Up_ev, IP2_EV / Up_ev
     guesses = {
         "1+1": (0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
-        "1+2": (0.35 + 0.50j, -math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
-        "1+3": (0.35 + 0.50j, -2.0 * math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
+        "1+2": (-math.pi + 0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
+        "1+3": (-2.0 * math.pi + 0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
     }
 
     def f1(a1, ar):
@@ -307,6 +339,8 @@ def exact_2e_sfa_caustic(Up_ev: float, family: str = "1+1") -> float:
             dz[j] = 1e-6
             J[:, j] = (res(z + dz) - res(z - dz)) / 2e-6
         z -= np.linalg.solve(J, fv)
+    if family in ("1+2", "1+3"):
+        assert float(np.real(z[0])) < float(np.real(z[1])) < float(np.real(z[2]))
     return float(np.real(om_of(z[0], z[1], z[2])) * Up_ev)
 
 
@@ -389,7 +423,7 @@ def make_fig1_methodology_benchmarks() -> Path:
     leg_a = ax_a.legend(
         [h_l, h_dr, h_pek],
         [r"$l_{\max}$ ($\Delta r=0.10$)", r"$\Delta r$ ($l_{\max}=3$, top)", r"Pekeris limit"],
-        loc="lower left", bbox_to_anchor=(0.0, 1.24, 1.06, 0.24), mode="expand",
+        loc="lower left", bbox_to_anchor=(0.0, 1.24, 1.0, 0.24), mode="expand",
         ncol=2, fontsize=10.0, handlelength=1.40, handletextpad=0.26,
         columnspacing=0.36, borderpad=0.26, labelspacing=0.18, **LEGEND_STYLE,
     )
@@ -560,8 +594,8 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
                   "--", color=C["orange"], lw=1.7, zorder=4, label=r"Uncorrelated ($V_{ee}=0$)")
     ax_a.semilogy(ev_090_s[m0], np.maximum(smooth_lin(ev_090_s, sp_090_s / ref_090, 1.6)[m0], 1e-19),
                   ":", color=C["slate"], lw=1.55, zorder=3, label="3D Tong\u2013Lin SAE")
-    ax_a.axvline(IP1_EV + 3.17 * Up_090, color=C["blue"], ls=":", lw=1.25, label=r"SER ($3.17U_p$)")
-    ax_a.axvline(I0_EV + 5.55 * Up_090, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_p$)")
+    ax_a.axvline(IP1_EV + 3.17 * Up_090, color=C["blue"], ls=":", lw=1.25, label=r"SER ($3.17U_{\mathrm{p}}$)")
+    ax_a.axvline(I0_EV + 5.55 * Up_090, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
     style_ax(ax_a, (10.0, 220.0), xstep=50)
     ax_a.text(0.968, 0.942, "$I = 0.90\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
               transform=ax_a.transAxes, ha="right", va="top", fontsize=10.5,
@@ -581,9 +615,9 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
                   "--", color=C["orange"], lw=1.7, zorder=4, label=r"Uncorrelated ($V_{ee}=0$)")
     ax_b.semilogy(ev_150_s[m1], np.maximum(smooth_lin(ev_150_s, sp_150_s / ref_150, 1.8)[m1], 1e-19),
                   ":", color=C["slate"], lw=1.55, zorder=3, label="3D Tong\u2013Lin SAE")
-    ax_b.axvline(IP1_EV + 3.17 * Up_150, color=C["blue"], ls=":", lw=1.25, label=r"SER ($3.17U_p$)")
-    ax_b.axvline(I0_EV + 5.55 * Up_150, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_p$)")
-    ax_b.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_p$)")
+    ax_b.axvline(IP1_EV + 3.17 * Up_150, color=C["blue"], ls=":", lw=1.25, label=r"SER ($3.17U_{\mathrm{p}}$)")
+    ax_b.axvline(I0_EV + 5.55 * Up_150, color=C["red"], ls="--", lw=1.25, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
+    ax_b.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_{\mathrm{p}}$)")
     style_ax(ax_b, (10.0, 300.0), xstep=60)
     ax_b.text(0.968, 0.942, "$I = 1.50\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
               transform=ax_b.transAxes, ha="right", va="top", fontsize=10.5,
@@ -602,7 +636,7 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
                   "--", color=C["red"], lw=1.8, zorder=6, label=r"88-ch ($l_{\max}=5,L_{\max}=8$)")
     ax_c.semilogy(ev_090_dr[m0], np.maximum(smooth_lin(ev_090_dr, sp_090_dr / ref_090, 1.8)[m0], 1e-19),
                   "-.", color=C["teal"], lw=1.75, zorder=4, label=r"52-ch ($\Delta r=0.128$)")
-    ax_c.axvline(I0_EV + 5.55 * Up_090, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_p$)")
+    ax_c.axvline(I0_EV + 5.55 * Up_090, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
     style_ax(ax_c, (10.0, 220.0), xstep=50)
     ax_c.text(0.968, 0.942, "$I = 0.90\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
               transform=ax_c.transAxes, ha="right", va="top", fontsize=10.5,
@@ -619,8 +653,8 @@ def make_fig2_3d_dissection_convergence() -> Tuple[Path, dict]:
                   color=C["navy"], lw=2.0, zorder=5, label=r"52-ch ($1.73\times 10^7$)")
     ax_d.semilogy(ev_150_88[m1], np.maximum(smooth_lin(ev_150_88, sp_150_88 / ref_150, 1.8)[m1], 1e-19),
                   "--", color=C["red"], lw=1.85, zorder=6, label=r"88-ch ($2.92\times 10^7$)")
-    ax_d.axvline(I0_EV + 5.55 * Up_150, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_p$)")
-    ax_d.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_p$)")
+    ax_d.axvline(I0_EV + 5.55 * Up_150, color=C["amber"], ls=":", lw=1.35, label=r"DER $1+3$ ($5.55U_{\mathrm{p}}$)")
+    ax_d.axvline(I0_EV + 6.35 * Up_150, color=C["purple"], ls="-.", lw=1.25, label=r"DER $1+1$ ($6.35U_{\mathrm{p}}$)")
     style_ax(ax_d, (10.0, 300.0), xstep=60)
     ax_d.text(0.968, 0.942, "$I = 1.50\\times 10^{15}$\n$\\mathrm{W/cm^2}$",
               transform=ax_d.transAxes, ha="right", va="top", fontsize=10.5,
@@ -686,7 +720,7 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
             ax_a.axvline(I0_EV + 5.55 * Up, color=col, ls=":", lw=1.2, alpha=0.85)
             ax_a.axvline(exact_2e_sfa_caustic(Up, "1+1"), color=col, ls="-.", lw=1.15, alpha=0.75)
     # Add clean legend entries explaining dotted 1+3 and dash-dot quantum 1+1 SFA markers
-    ax_a.plot([], [], ":", color=C["slate"], lw=1.3, label=r"$I_0+5.55U_p$ ($1+3$)")
+    ax_a.plot([], [], ":", color=C["slate"], lw=1.3, label=r"$I_0+5.55U_{\mathrm{p}}$ ($1+3$)")
     ax_a.plot([], [], "-.", color=C["slate"], lw=1.25, label=r"Quantum $1+1$ (SFA)")
     ax_a.set_xlim(10.0, 360.0)
     ax_a.set_ylim(1e-16, 10.0)
@@ -708,9 +742,9 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     ser_grid = np.linspace(55.0, 175.0, 48)
     up_grid = (ser_grid - IP1_EV) / 3.173
     sfa11_grid = np.array([exact_2e_sfa_caustic(float(u), "1+1") for u in up_grid])
-    ax_b.plot(ser_grid, I0_EV + 4.70 * up_grid, "--", color=C["green"], lw=1.45, label=r"$1+2$ ($4.70U_p$)")
-    ax_b.plot(ser_grid, I0_EV + 5.55 * up_grid, "-", color=C["orange"], lw=1.75, label=r"$1+3$ ($5.55U_p$)")
-    ax_b.plot(ser_grid, I0_EV + 6.35 * up_grid, "-.", color=C["purple"], lw=1.45, label=r"$1+1$ ($6.35U_p$)")
+    ax_b.plot(ser_grid, I0_EV + 4.70 * up_grid, "--", color=C["green"], lw=1.45, label=r"$1+2$ ($4.70U_{\mathrm{p}}$)")
+    ax_b.plot(ser_grid, I0_EV + 5.55 * up_grid, "-", color=C["orange"], lw=1.75, label=r"$1+3$ ($5.55U_{\mathrm{p}}$)")
+    ax_b.plot(ser_grid, I0_EV + 6.35 * up_grid, "-.", color=C["purple"], lw=1.45, label=r"$1+1$ ($6.35U_{\mathrm{p}}$)")
     ax_b.plot(ser_grid, sfa11_grid, ":", color=C["magenta"], lw=1.95, zorder=4, label=r"SFA $1+1$")
 
     # Wang et al. Nature Photonics 2026 Fig. 3c / Fig. S8 experimental SER vs DER points
@@ -747,7 +781,7 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
     ax_b.set_ylim(130.0, 345.0)
     ax_b.xaxis.set_major_locator(mticker.MultipleLocator(25))
     ax_b.yaxis.set_major_locator(mticker.MultipleLocator(50))
-    ax_b.set_xlabel(r"SER cutoff $I_p^{(1)}+3.17U_p$ (eV)", labelpad=3.5)
+    ax_b.set_xlabel(r"SER cutoff $I_{\mathrm{p}}^{(1)}+3.17\,U_{\mathrm{p}}$ (eV)", labelpad=3.5)
     ax_b.set_ylabel(r"DER cutoff (eV)", labelpad=4.0)
     ax_b.tick_params(top=True, right=True, which="both")
     ax_b.grid(True, which="major", ls=":", lw=0.6, color="#cbd5e1", alpha=0.75)
@@ -774,10 +808,10 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
         (ax_d, cax_d, tc1, ev1, Z1, -13.5, r"$\log_{10} S_{\mathrm{1D}}$"),
     ]:
         pcm = ax_g.pcolormesh(tc, ev_g, Z, cmap="inferno", vmin=vmin_g, vmax=-0.5, shading="auto", rasterized=True)
-        h1, = ax_g.plot(sc200["t_cyc"], sc200["he_ser_eV"], color="#0ea5e9", lw=1.6, label=r"SER ($3.17U_p$)")
-        h2, = ax_g.plot(sc200["t_cyc"], sc200["der_12_eV"], "--", color="#22c55e", lw=1.5, label=r"$1+2$ ($4.70U_p$)")
-        h3, = ax_g.plot(sc200["t_cyc"], sc200["der_13_eV"], "-", color="#facc15", lw=1.55, label=r"$1+3$ ($5.55U_p$)")
-        h4, = ax_g.plot(sc200["t_cyc"], sc200["der_11_eV"], ":", color="#e879f9", lw=1.65, label=r"$1+1$ ($6.35U_p$)")
+        h1, = ax_g.plot(sc200["t_cyc"], sc200["he_ser_eV"], color="#0ea5e9", lw=1.6, label=r"SER ($3.17U_{\mathrm{p}}$)")
+        h2, = ax_g.plot(sc200["t_cyc"], sc200["der_12_eV"], "--", color="#22c55e", lw=1.5, label=r"$1+2$ ($4.70U_{\mathrm{p}}$)")
+        h3, = ax_g.plot(sc200["t_cyc"], sc200["der_13_eV"], "-", color="#facc15", lw=1.55, label=r"$1+3$ ($5.55U_{\mathrm{p}}$)")
+        h4, = ax_g.plot(sc200["t_cyc"], sc200["der_11_eV"], ":", color="#e879f9", lw=1.65, label=r"$1+1$ ($6.35U_{\mathrm{p}}$)")
         ax_g.set_xlim(1.5, 6.5)
         ax_g.set_ylim(0.0, 315.0)
         ax_g.xaxis.set_major_locator(mticker.MultipleLocator(1.0))
@@ -792,7 +826,7 @@ def make_fig3_cutoffs_and_gabor(cut_table: dict) -> Path:
 
         leg_g = ax_g.legend(
             handles=[h1, h2, h3, h4],
-            loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.08, 0.25), mode="expand",
+            loc="lower left", bbox_to_anchor=(0.0, 1.045, 0.363 / 0.340, 0.25), mode="expand",
             ncol=2, fontsize=10.0, handlelength=1.30, handletextpad=0.24,
             columnspacing=0.30, borderpad=0.24, labelspacing=0.18, **LEGEND_STYLE,
         )
@@ -847,8 +881,8 @@ def make_fig4_1d_and_dial() -> Tuple[Path, dict]:
         ax_a.semilogy(ev1[m1], np.maximum(smooth_lin(ev1, sp1 / r1, 2.0)[m1], 1e-19),
                       "--", color=col1, lw=1.75, label=lbl1)
     Up20 = ((0.238724 ** 2) / (4.0 * OMEGA_400 ** 2)) * EV_PER_AU
-    ax_a.axvline(I0_EV + 5.55 * Up20, color=C["orange"], ls=":", lw=1.3, label=r"$I_0+5.55U_p$ ($2.00$)")
-    ax_a.axvline(I0_EV + 6.35 * Up20, color=C["purple"], ls="-.", lw=1.25, label=r"$I_0+6.35U_p$ ($2.00$)")
+    ax_a.axvline(I0_EV + 5.55 * Up20, color=C["orange"], ls=":", lw=1.3, label=r"$I_0+5.55U_{\mathrm{p}}$ ($2.00$)")
+    ax_a.axvline(I0_EV + 6.35 * Up20, color=C["purple"], ls="-.", lw=1.25, label=r"$I_0+6.35U_{\mathrm{p}}$ ($2.00$)")
     style_spec(ax_a, (10.0, 355.0), xstep=70)
     leg_a = ax_a.legend(
         loc="lower left", bbox_to_anchor=(0.0, 1.045, 1.0, 0.25), mode="expand",
@@ -1017,8 +1051,11 @@ def main() -> int:
         "gabor_sigma_t_au": 1.0 / (3.0 * OMEGA_400),
         "gabor_sigma_t_cycles": (1.0 / (3.0 * OMEGA_400)) / T0_400,
     }
-    out_json = ROOT / "results" / "apl_cp_unified_summary.json"
-    out_json.write_text(json.dumps(summary, indent=2) + "\n")
+    out_json = ROOT / "results" / "swarm_audit" / "apl_cp_unified_summary.json"
+    out_json.parent.mkdir(parents=True, exist_ok=True)
+    new_json_txt = json.dumps(summary, indent=2) + "\n"
+    if not out_json.exists() or out_json.read_text(encoding="utf-8") != new_json_txt:
+        out_json.write_text(new_json_txt, encoding="utf-8")
     print(f"Generated all 4 APL CP figures in {time.perf_counter() - t0:.2f} s:")
     for p in (p1, p2, p3, p4):
         print(" ", p)

@@ -142,45 +142,123 @@ def extract_unified_cutoffs(ev: np.ndarray, sp: np.ndarray, E0: float, floor_thr
     }
 
 
+def solve_classical_cw_simultaneous() -> dict:
+    """Exact simultaneous CW classical return maxima (in units of Up),
+    interpolating each continuous branch onto a common return-phase grid (zero bin dilation)."""
+    ar_grid = np.linspace(0.0, 2.0 * math.pi, 16001)
+    ret_cw = {1: np.zeros_like(ar_grid), 2: np.zeros_like(ar_grid), 3: np.zeros_like(ar_grid)}
+    prev_tr = {1: None, 2: None, 3: None}
+    prev_ek = {1: None, 2: None, 3: None}
+    da_scan = 0.002
+    ar_full = np.arange(-4.5 * math.pi, 4.5 * math.pi, da_scan)
+    cos_full = np.cos(ar_full)
+    for ab in np.linspace(-4.5 * math.pi, 2.0 * math.pi, 13001):
+        i0_s = int(math.ceil((ab + 0.05 - ar_full[0]) / da_scan))
+        ars = ar_full[i0_s:]
+        xs = (cos_full[i0_s:] - math.cos(ab)) + math.sin(ab) * (ars - ab)
+        idx = np.where(xs[:-1] * xs[1:] <= 0.0)[0]
+        found = {}
+        for ord_idx, k in enumerate(idx[:3], start=1):
+            r = float(ars[k] - xs[k] * da_scan / (xs[k + 1] - xs[k]))
+            for _ in range(4):
+                fx = (math.cos(r) - math.cos(ab)) + math.sin(ab) * (r - ab)
+                dfx = -math.sin(r) + math.sin(ab)
+                if abs(dfx) > 1e-14:
+                    r -= fx / dfx
+            found[ord_idx] = (r, 2.0 * (-math.sin(r) + math.sin(ab)) ** 2)
+        for o in (1, 2, 3):
+            if o in found:
+                r, ek = found[o]
+                if prev_tr[o] is not None and abs(r - prev_tr[o]) < 0.15:
+                    r0, r1 = (prev_tr[o], r) if prev_tr[o] <= r else (r, prev_tr[o])
+                    e0, e1 = (prev_ek[o], ek) if prev_tr[o] <= r else (ek, prev_ek[o])
+                    if r1 >= 0.0 and r0 <= 2.0 * math.pi:
+                        i0 = int(np.searchsorted(ar_grid, r0, side="left"))
+                        i1 = int(np.searchsorted(ar_grid, r1, side="right"))
+                        if i1 > i0:
+                            g = ar_grid[i0:i1]
+                            vals = e0 + (e1 - e0) * (g - r0) / max(r1 - r0, 1e-15)
+                            ret_cw[o][i0:i1] = np.maximum(ret_cw[o][i0:i1], vals)
+                prev_tr[o], prev_ek[o] = r, ek
+            else:
+                prev_tr[o], prev_ek[o] = None, None
+    ser = float(np.max(ret_cw[1]))
+    c12 = float(np.max(np.where((ret_cw[1] > 0) & (ret_cw[2] > 0), ret_cw[1] + ret_cw[2], 0.0)))
+    c13 = float(np.max(np.where((ret_cw[1] > 0) & (ret_cw[3] > 0), ret_cw[1] + ret_cw[3], 0.0)))
+    return {"ser": ser, "c12": c12, "c13": c13, "c11": 2.0 * ser}
+
+
 def solve_classical_8cyc(E0: float = 0.238724, n_cycles: int = 8) -> dict:
+    """Exact simultaneous 8-cycle sin^2 classical return maxima (zero smax bin dilation)."""
     Tp = n_cycles * T0_400
-    dt = T0_400 / 280.0
-    N = int(round(Tp / dt))
-    t = np.arange(N + 1) * dt
-    ez = E0 * (np.sin(math.pi * t / Tp) ** 2) * np.cos(OMEGA_400 * t)
-    A = np.zeros_like(t)
-    A[1:] = -np.cumsum(0.5 * (ez[:-1] + ez[1:]) * dt)
-    Xint = np.zeros_like(t)
-    Xint[1:] = np.cumsum(0.5 * (A[:-1] + A[1:]) * dt)
-    Up_au = (E0 ** 2) / (4.0 * OMEGA_400 ** 2)
+    w = OMEGA_400
+    dw = 2.0 * math.pi / Tp
+    wp, wm = w + dw, w - dw
+
+    def Az(tt):
+        return -E0 * (
+            0.5 * np.sin(w * tt) / w
+            - 0.25 * np.sin(wp * tt) / wp
+            - 0.25 * np.sin(wm * tt) / wm
+        )
+
+    def Xint(tt):
+        return E0 * (
+            0.5 * (np.cos(w * tt) - 1.0) / (w * w)
+            - 0.25 * (np.cos(wp * tt) - 1.0) / (wp * wp)
+            - 0.25 * (np.cos(wm * tt) - 1.0) / (wm * wm)
+        )
+
+    N = n_cycles * 800
+    dt = Tp / N
+    t = np.linspace(0.0, Tp, N + 1)
+    A_g = Az(t)
+    X_g = Xint(t)
+    Up_au = (E0 ** 2) / (4.0 * w ** 2)
     ret = {1: np.zeros(N + 1), 2: np.zeros(N + 1), 3: np.zeros(N + 1)}
-    for i in range(2, N - 10):
-        ti, Ai, Xi = t[i], A[i], Xint[i]
-        x = (Xint[i:] - Xi) - Ai * (t[i:] - ti)
-        v = A[i:] - Ai
-        if len(x) < 12:
-            continue
-        xs = x[8:]
-        cross = np.where((xs[:-1] * xs[1:] <= 0.0) & (np.abs(xs[:-1] - xs[1:]) > 1e-12))[0]
+    prev_tr = {1: None, 2: None, 3: None}
+    prev_ek = {1: None, 2: None, 3: None}
+    min_skip = max(8, int(round(0.04 * T0_400 / dt)))
+    max_jump = 0.08 * T0_400
+
+    for ib in range(1, N - min_skip - 3):
+        i_start = ib + min_skip
+        tb, Ab, Xb = t[ib], A_g[ib], X_g[ib]
+        xs = (X_g[i_start:] - Xb) - Ab * (t[i_start:] - tb)
+        cross = np.where((xs[:-1] * xs[1:] <= 0.0) & (np.abs(xs[:-1] - xs[1:]) > 1e-14))[0]
+        found = {}
         for ord_idx, k in enumerate(cross[:3], start=1):
-            kr = 8 + k
-            frac = abs(x[kr]) / (abs(x[kr]) + abs(x[kr + 1]))
-            tr = t[i + kr] + frac * dt
-            vr = v[kr] + frac * (v[kr + 1] - v[kr])
-            ek = 0.5 * vr * vr
-            jb = min(N, int(round(tr / dt)))
-            if ek > ret[ord_idx][jb]:
-                ret[ord_idx][jb] = ek
-    def smax(a, rad=2):
-        o = a.copy()
-        for s in range(1, rad + 1):
-            o[s:] = np.maximum(o[s:], a[:-s])
-            o[:-s] = np.maximum(o[:-s], a[s:])
-        return o
-    e1, e2, e3 = smax(ret[1]), smax(ret[2]), smax(ret[3])
-    c11 = np.where(e1 > 1e-6, 2.0 * e1, 0.0)
-    c12 = np.where((e1 > 1e-6) & (e2 > 1e-6), e1 + e2, 0.0)
-    c13 = np.where((e1 > 1e-6) & (e3 > 1e-6), e1 + e3, 0.0)
+            ig = i_start + k
+            tr = float(t[ig] + (abs(xs[k]) / (abs(xs[k]) + abs(xs[k + 1]))) * dt)
+            for _ in range(4):
+                fx = float((Xint(tr) - Xb) - Ab * (tr - tb))
+                dfx = float(Az(tr) - Ab)
+                if abs(dfx) > 1e-14:
+                    tr -= fx / dfx
+            if tr < tb or tr > Tp:
+                continue
+            vr = float(Az(tr) - Ab)
+            found[ord_idx] = (tr, 0.5 * vr * vr)
+        for o in (1, 2, 3):
+            if o in found:
+                tr, ek = found[o]
+                if prev_tr[o] is not None and abs(tr - prev_tr[o]) < max_jump:
+                    r0, r1 = (prev_tr[o], tr) if prev_tr[o] <= tr else (tr, prev_tr[o])
+                    e0, e1 = (prev_ek[o], ek) if prev_tr[o] <= tr else (ek, prev_ek[o])
+                    j0 = int(math.ceil(r0 / dt))
+                    j1 = int(math.floor(r1 / dt))
+                    if 0 <= j0 <= j1 <= N:
+                        tg = t[j0:j1 + 1]
+                        vals = e0 + (e1 - e0) * (tg - r0) / max(r1 - r0, 1e-15)
+                        ret[o][j0:j1 + 1] = np.maximum(ret[o][j0:j1 + 1], vals)
+                prev_tr[o], prev_ek[o] = tr, ek
+            else:
+                prev_tr[o], prev_ek[o] = None, None
+
+    e1, e2, e3 = ret[1], ret[2], ret[3]
+    c11 = np.where(e1 > 1e-8, 2.0 * e1, 0.0)
+    c12 = np.where((e1 > 1e-8) & (e2 > 1e-8), e1 + e2, 0.0)
+    c13 = np.where((e1 > 1e-8) & (e3 > 1e-8), e1 + e3, 0.0)
     return {
         "ser": float(np.max(e1) / Up_au),
         "c12": float(np.max(c12) / Up_au),
@@ -202,6 +280,7 @@ def main():
     day1 = load_json(DAY1 / "day1_study_summary.json")
     verify("1D+1D full E0 (a.u.)", np_sum["natphot2026_1d_der"]["full_2e"]["imag_final_energy"], -2.90359, rel_tol=1e-4)
     verify("1D SAE E0 (a.u.)", np_sum["natphot2026_1d_der"]["sae_1e"]["imag_final_energy"], -0.90363, rel_tol=1e-4)
+    verify("1D SAE sigma (a.u.)", np_sum["natphot2026_1d_der"]["sae_1e"]["sae_sigma"], 0.7196, rel_tol=1e-3)
 
     l_sw = np_sum["he3d_gs_lmax_sweep"]
     dr_sw = np_sum["he3d_gs_dr_sweep"]
@@ -211,6 +290,7 @@ def main():
     verify("Fig 1a: lmax=5 dE (meV)", (l_sw[-1]["energy"] - PEKERIS_AU) * EV_PER_AU * 1000.0, 12.0, rel_tol=0.02)
     verify("Fig 1a: lmax=5 rel err (%)", 100.0 * abs(l_sw[-1]["energy"] - PEKERIS_AU) / abs(PEKERIS_AU), 0.015, rel_tol=0.03)
     verify("Fig 1a: dr=0.20 dE (meV)", (dr_sw[0]["energy"] - PEKERIS_AU) * EV_PER_AU * 1000.0, -297.0, rel_tol=0.005)
+    verify("Fig 1a: dr=0.16 dE (meV)", (dr_sw[1]["energy"] - PEKERIS_AU) * EV_PER_AU * 1000.0, -82.0, rel_tol=0.005)
 
     # Independent atomic checks (within 0.02%)
     verify("He+(1s) vs -2.0 Ha rel err (%)", 100.0 * abs(day1["extra_3d_benchmarks"]["he_plus_1s_energy"] - (-2.0)) / 2.0, 0.0019, abs_tol=0.02)
@@ -381,12 +461,18 @@ def main():
         verify(f"Eq (4) {lbl_p} max|ez - E0*sin2*cos|", float(np.max(np.abs(ez_raw - ez_ref))), 0.0, abs_tol=1e-12)
         verify(f"Eq (4) {lbl_p} zero pulse area", float(abs(np.trapezoid(ez_raw, tp))), 0.0, abs_tol=1e-11)
 
+    cw = solve_classical_cw_simultaneous()
+    verify("CW simultaneous classical SER max (Up)", cw["ser"], 3.17, rel_tol=0.002)
+    verify("CW simultaneous classical 1+2 max (Up)", cw["c12"], 4.68, rel_tol=0.002)
+    verify("CW simultaneous classical 1+3 max (Up)", cw["c13"], 5.53, rel_tol=0.002)
+    verify("CW simultaneous classical 1+1 max (Up)", cw["c11"], 6.35, rel_tol=0.002)
+
     cl = solve_classical_8cyc()
-    verify("8-cycle classical SER max (Up)", cl["ser"], 3.17, rel_tol=0.005)
-    verify("8-cycle classical 1+2 max (Up)", cl["c12"], 4.75, rel_tol=0.005)
-    verify("8-cycle classical 1+3 max (Up)", cl["c13"], 5.40, rel_tol=0.005)
-    verify("8-cycle classical 1+1 max (Up)", cl["c11"], 6.34, rel_tol=0.005)
-    verify("I=3.00 8-cycle 1+3 limit (eV)", I0_EV + cl["c13"] * c1d["1D I=3.00"]["Up_eV"], 321.2, rel_tol=0.003)
+    verify("8-cycle simultaneous classical SER max (Up)", cl["ser"], 3.17, rel_tol=0.002)
+    verify("8-cycle simultaneous classical 1+2 max (Up)", cl["c12"], 4.74, rel_tol=0.002)
+    verify("8-cycle simultaneous classical 1+3 max (Up)", cl["c13"], 5.41, rel_tol=0.002)
+    verify("8-cycle simultaneous classical 1+1 max (Up)", cl["c11"], 6.34, rel_tol=0.002)
+    verify("I=3.00 8-cycle 1+3 limit (eV)", I0_EV + cl["c13"] * c1d["1D I=3.00"]["Up_eV"], 321.5, rel_tol=0.003)
 
     dial_files = [
         (0.00, NP26 / "np2026_1d_he_vee0.csv",    6.70e-17),
@@ -422,8 +508,8 @@ def main():
         r1, r2 = IP1_EV / Up_ev, IP2_EV / Up_ev
         guesses = {
             "1+1": (0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
-            "1+2": (0.35 + 0.50j, -math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
-            "1+3": (0.35 + 0.50j, -2.0 * math.pi + 0.30 + 0.80j, 4.35 + 0.0j),
+            "1+2": (-math.pi + 0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
+            "1+3": (-2.0 * math.pi + 0.35 + 0.50j, 0.28 + 0.80j, 4.35 + 0.0j),
         }
         def f1(a1, ar):
             k = -(np.cos(ar) - np.cos(a1)) / (ar - a1)
@@ -458,17 +544,20 @@ def main():
                 dz[j] = 1e-6
                 J[:, j] = (res(z + dz) - res(z - dz)) / 2e-6
             z -= np.linalg.solve(J, fv)
+        if family in ("1+2", "1+3"):
+            assert float(np.real(z[0])) < float(np.real(z[1])) < float(np.real(z[2]))
         return float(np.real(om_of(z[0], z[1], z[2])) * Up_ev)
 
-    for tag, Up_v, c13, c11 in [
-        ("I=0.90", Up09, 163.9, 183.8),
-        ("I=1.50", Up15, 214.3, 242.6),
-        ("I=2.00", Up20, 256.0, 290.8),
+    for tag, Up_v, c12, c13, c11 in [
+        ("I=0.90", Up09, 152.0, 167.9, 183.8),
+        ("I=1.50", Up15, 195.1, 218.9, 242.6),
+        ("I=2.00", Up20, 230.6, 260.8, 290.8),
     ]:
+        verify(f"Sec III B {tag} 2e-SFA 1+2 caustic (eV)", exact_2e_caustic(Up_v, "1+2"), c12, rel_tol=0.002)
         verify(f"Sec III B {tag} 2e-SFA 1+3 caustic (eV)", exact_2e_caustic(Up_v, "1+3"), c13, rel_tol=0.002)
         verify(f"Sec III B {tag} 2e-SFA 1+1 caustic (eV)", exact_2e_caustic(Up_v, "1+1"), c11, rel_tol=0.002)
 
-    # Dipole-phase slopes alpha_I at I=2.00 (cross-checking 0.13-0.18 vs 0.45-0.58 x 1e-13 cm^2/W)
+    # Causal dipole-phase slopes alpha_I at I=2.00 (cross-checking 0.13-0.18 vs 0.44-0.56 x 1e-13 cm^2/W)
     I_AU_WCM2 = 3.5094452e16
     def sfa_alpha_1e13(Up_ev: float, om_ev: float, guess: tuple[complex, complex, complex]) -> float:
         r1, r2 = IP1_EV / Up_ev, IP2_EV / Up_ev
@@ -503,8 +592,8 @@ def main():
 
     verify("Sec III B alpha_I 1+1 at 245 eV (1e-13)", sfa_alpha_1e13(Up20, 244.8, (0.45+0.55j, 0.35+0.85j, 3.8+0.0j)), 0.13, abs_tol=0.01, rel_tol=0.05)
     verify("Sec III B alpha_I 1+1 at 269 eV (1e-13)", sfa_alpha_1e13(Up20, 268.7, (0.45+0.55j, 0.35+0.85j, 4.0+0.0j)), 0.18, abs_tol=0.01, rel_tol=0.05)
-    verify("Sec III B alpha_I 1+3 at 150 eV (1e-13)", sfa_alpha_1e13(Up20, 150.0, (0.45+0.55j, -2*math.pi+0.35+0.85j, 4.1+0.0j)), 0.45, abs_tol=0.01, rel_tol=0.05)
-    verify("Sec III B alpha_I 1+3 at 240 eV (1e-13)", sfa_alpha_1e13(Up20, 240.0, (0.45+0.55j, -2*math.pi+0.35+0.85j, 4.3+0.0j)), 0.58, abs_tol=0.01, rel_tol=0.05)
+    verify("Sec III B alpha_I 1+3 at 150 eV (1e-13)", sfa_alpha_1e13(Up20, 150.0, (-2*math.pi+0.45+0.55j, 0.35+0.85j, 4.1+0.0j)), 0.44, abs_tol=0.01, rel_tol=0.05)
+    verify("Sec III B alpha_I 1+3 at 240 eV (1e-13)", sfa_alpha_1e13(Up20, 240.0, (-2*math.pi+0.45+0.55j, 0.35+0.85j, 4.3+0.0j)), 0.56, abs_tol=0.01, rel_tol=0.05)
 
     # S(1+1)/S(1+3) yield ratios across 1D and 3D + I=2.00 downward slope ratios
     def smooth_env_at(cp: Path, col: str, E0: float, target_ev: float) -> float:
